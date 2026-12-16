@@ -1,0 +1,19 @@
+{
+  "name": "neuronix-workshop-portal",
+  "version": "2.0.0",
+  "description": "17-day Python to AI/ML workshop portal for Neuronix Technology",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "compression": "^1.8.0",
+    "express": "^5.3.0",
+    "pyodide": "^314.0.8",
+    "three": "^0.187.0"
+  }
+}
