@@ -103,6 +103,10 @@ CREATE TABLE IF NOT EXISTS chat_messages (
 CREATE INDEX IF NOT EXISTS idx_chat_user ON chat_messages (user_id, id);
 CREATE INDEX IF NOT EXISTS idx_sub_user ON challenge_subs (user_id);
 `);
+// self-registration: students who register themselves wait here (approved = 0) until an admin approves them.
+// Existing accounts and accounts the admin creates are approved automatically (default 1).
+if (!db.prepare("SELECT 1 FROM pragma_table_info('users') WHERE name = 'approved'").get())
+  db.exec('ALTER TABLE users ADD COLUMN approved INTEGER NOT NULL DEFAULT 1');
 
 // ---------- password hashing (built-in scrypt, no extra packages) ----------
 const scryptAsync = promisify(crypto.scrypt);
@@ -297,13 +301,13 @@ function studentScores({ engagement = false } = {}) {
   const maxSoFar = maxScores(unlocked).total || 1;
   const maxAll = maxScores().total;
   const rows = db.prepare(`
-    SELECT u.id, u.name, u.usn, u.email, u.branch, u.mobile, u.active, u.undertaking_at, u.must_change,
+    SELECT u.id, u.name, u.usn, u.email, u.branch, u.mobile, u.active, u.approved, u.undertaking_at, u.must_change,
       COALESCE((SELECT SUM(score) FROM challenge_subs WHERE user_id = u.id), 0) AS coding,
       COALESCE((SELECT SUM(score) FROM quiz_subs WHERE user_id = u.id), 0) AS quiz,
       COALESCE((SELECT SUM(marks) FROM assignment_subs WHERE user_id = u.id), 0) AS assign,
       COALESCE((SELECT SUM(marks) FROM projects WHERE user_id = u.id), 0) AS project,
       (SELECT COUNT(*) FROM projects WHERE user_id = u.id) AS projects_submitted
-    FROM users u WHERE u.role = 'student' ORDER BY u.name`).all().map(r => ({ ...r }));
+    FROM users u WHERE u.role = 'student' AND u.approved = 1 ORDER BY u.name`).all().map(r => ({ ...r }));
   rows.forEach(r => {
     r.total = r.coding + r.quiz + r.assign + r.project;
     r.pct = Math.round((r.total / maxSoFar) * 1000) / 10;

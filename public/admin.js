@@ -8,6 +8,7 @@ async function adminOverview() {
   settings.unlocked_day = o.unlocked;
   const max = Math.max(1, ...o.last7.map(x => x.n));
   view().innerHTML = `<h1>Admin overview</h1>
+  ${o.pendingApprovals ? `<div class="card"><b>${o.pendingApprovals} student${o.pendingApprovals > 1 ? 's are' : ' is'} waiting for approval.</b> <a href="#/admin/students">Review now</a></div>` : ''}
   <div class="grid g3"><div class="kpi"><b data-count="${o.students}">0</b><span>Students enrolled (${o.signed} signed the undertaking)</span></div>
   <div class="kpi"><b data-count="${o.activeToday}">0</b><span>Learning today</span></div>
   <div class="kpi"><b data-count="${o.atRisk}">0</b><span>Not active for 2+ days</span></div>
@@ -46,8 +47,11 @@ function studentRows() {
     || '<tr><td colspan="8" class="muted">No students match.</td></tr>';
 }
 async function adminStudents() {
-  stu.rows = await api('/admin/students');
+  const [rows, pending] = await Promise.all([api('/admin/students'), api('/admin/pending')]);
+  stu.rows = rows;
   view().innerHTML = `<h1>Students <span class="muted" style="font-size:16px">(${stu.rows.length})</span></h1>
+  ${pending.length ? `<div class="card"><h3>Waiting for approval (${pending.length})</h3><div class="tableWrap"><table><tr><th>Name</th><th>USN</th><th>Email</th><th>Branch</th><th>Mobile</th><th>Registered</th><th></th></tr>${pending.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.usn)}</td><td>${esc(p.email)}</td><td>${esc(p.branch)}</td><td>${esc(p.mobile)}</td><td>${esc(fmtDate(p.created_at))}</td>
+  <td class="nowrap"><button class="sm" data-act="approve" data-id="${p.id}">Approve</button> <button class="sm danger" data-act="reject" data-id="${p.id}" data-name="${esc(p.name)}">Reject</button></td></tr>`).join('')}</table></div></div>` : ''}
   <div class="grid g2"><div class="card"><h3>Add one student</h3><form data-act="addstudent"><div class="grid g2"><div><label>Full name</label><input name="name" required></div><div><label>USN</label><input name="usn"></div>
   <div><label>Email (used to log in)</label><input name="email" type="email" required></div><div><label>Branch</label><input name="branch"></div></div><label>Mobile</label><input name="mobile"><button style="margin-top:12px">Create login</button></form></div>
   <div class="card"><h3>Add many students</h3><p class="muted small">One student per line: Name, USN, Email, Branch, Mobile. You can paste straight from Excel.</p><form data-act="bulk"><textarea name="text" rows="6" placeholder="Asha Patil, 2SB23CS001, asha@example.com, CSE, 9876543210"></textarea><button style="margin-top:12px">Create logins</button></form></div></div>

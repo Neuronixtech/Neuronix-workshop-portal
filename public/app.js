@@ -13,6 +13,7 @@ async function api(path, method = 'GET', body) {
   try { data = await r.json(); } catch {}
   if (!r.ok) {
     if (r.status === 401 && path !== '/login') { me = null; location.hash = '#/login'; }
+    if (r.status === 403 && data.error === 'pending') { me.approved = false; route(); }
     if (r.status === 403 && data.error === 'password') { me.must_change = true; location.hash = '#/password'; }
     if (r.status === 403 && data.error === 'undertaking') { me.undertaking = false; location.hash = '#/undertaking'; }
     throw new Error(data.error || 'Something went wrong');
@@ -70,7 +71,7 @@ async function runCode(lang, mode, code, tests) {
 
 // ---------------------------------------------------------------- layout
 function renderTop() {
-  const ready = me && me.role === 'student' && !me.must_change && me.undertaking;
+  const ready = me && me.role === 'student' && me.approved && !me.must_change && me.undertaking;
   const nav = !me ? [] : me.role === 'admin'
     ? [['#/admin', 'Overview'], ['#/admin/students', 'Students'], ['#/admin/schedule', 'Schedule'], ['#/admin/content', 'Content'], ['#/admin/assignments', 'Assignments'], ['#/admin/reviews', 'Reviews'], ['#/admin/final', 'Final test'], ['#/admin/doubts', 'Doubts'], ['#/admin/report', 'Report']]
     : !ready ? [] : [['#/', 'Home'], ['#/classes', 'Classes'], ['#/assignments', 'Assignments'], ['#/playground', 'Playground'], ['#/projects', 'Projects'], ['#/final', 'Final test'], ['#/leaderboard', 'Leaderboard']];
@@ -96,11 +97,11 @@ function clearTimers() { while (timers.length) clearInterval(timers.pop()); }
 async function route() {
   const h = location.hash || '#/';
   clearTimers(); fx.dispose();
-  if (h !== '#/login') fx.stopNetwork();
-  const ready = me && me.role === 'student' && !me.must_change && me.undertaking;
+  if (h !== '#/login' && h !== '#/register') fx.stopNetwork();
+  const ready = me && me.role === 'student' && me.approved && !me.must_change && me.undertaking;
   ready ? mountChat() : unmountChat();
-  if (!me) { renderTop(); return h === '#/login' ? renderLogin() : (location.hash = '#/login'); }
-  if (h === '#/login') return (location.hash = me.role === 'admin' ? '#/admin' : '#/');
+  if (!me) { renderTop(); return h === '#/register' ? renderRegister() : h === '#/login' ? renderLogin() : (location.hash = '#/login'); }
+  if (h === '#/login' || h === '#/register') return (location.hash = me.role === 'admin' ? '#/admin' : '#/');
   renderTop();
   window.scrollTo(0, 0);
   try {
@@ -118,6 +119,7 @@ async function route() {
       if (h !== '#/admin') return (location.hash = '#/admin');
       return await adminOverview();
     }
+    if (!me.approved) return renderPending();
     if (me.must_change) return h === '#/password' ? renderPassword(true) : (location.hash = '#/password');
     if (!me.undertaking) return h === '#/undertaking' ? await renderUndertaking() : (location.hash = '#/undertaking');
     if (h === '#/password' || h === '#/undertaking') return (location.hash = '#/');
@@ -141,7 +143,7 @@ function renderLogin() {
   <form id="lf"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
   <div class="err" id="le"></div><button style="width:100%;margin-top:8px">Log in</button></form>
-  <p class="muted small" style="text-align:center;margin-bottom:0">Your trainer will give you your login.</p></div>`;
+  <p class="muted small" style="text-align:center;margin-bottom:0">New student? <a href="#/register">Register here</a>. An admin will approve your account before you can start.</p></div>`;
   fx.network();
   $('#lf').onsubmit = async e => {
     e.preventDefault();
@@ -150,6 +152,35 @@ function renderLogin() {
       const m = await api('/me'); me = m.user; settings = m.settings; milestones = m.milestones;
       location.hash = d.user.role === 'admin' ? '#/admin' : '#/'; route();
     } catch (err) { $('#le').textContent = err.message; }
+  };
+}
+
+function renderRegister() {
+  view().innerHTML = `<div class="card login"><img src="/logo.png" alt="Neuronix Technology"><h2 style="text-align:center">Student registration</h2>
+  <p class="muted small" style="text-align:center">Register now. You can use the portal after an admin approves your account.</p>
+  <form id="rf"><label for="rn">Full name</label><input id="rn" required maxlength="100">
+  <div class="grid g2"><div><label for="ru">USN</label><input id="ru" maxlength="30"></div><div><label for="rb">Branch</label><input id="rb" maxlength="60"></div></div>
+  <label for="rm">Mobile</label><input id="rm" type="tel" maxlength="20">
+  <label for="re">Email (used to log in)</label><input id="re" type="email" autocomplete="username" required>
+  <label for="rp">Password (at least 8 characters)</label><input id="rp" type="password" minlength="8" autocomplete="new-password" required>
+  <div class="err" id="rerr"></div><button style="width:100%;margin-top:8px">Register</button></form>
+  <p class="muted small" style="text-align:center;margin-bottom:0">Already registered? <a href="#/login">Log in</a></p></div>`;
+  fx.network();
+  $('#rf').onsubmit = async e => {
+    e.preventDefault();
+    try {
+      await api('/register', 'POST', { name: $('#rn').value, usn: $('#ru').value, branch: $('#rb').value, mobile: $('#rm').value, email: $('#re').value, password: $('#rp').value });
+      view().innerHTML = `<div class="card login"><h2>Registration sent</h2><p>Thank you! Your account is waiting for admin approval. Once approved, log in with <b>${esc($('#re').value)}</b> and your password.</p><a class="btn" href="#/login">Go to login</a></div>`;
+    } catch (err) { $('#rerr').textContent = err.message; }
+  };
+}
+function renderPending() {
+  view().innerHTML = `<div class="card login"><h2>Waiting for approval</h2>
+  <p>Hi ${esc(me.name)}, your registration has been received. An admin needs to approve it before you can open the workshop. Please check back soon.</p>
+  <button id="chk">Check again</button></div>`;
+  $('#chk').onclick = async () => {
+    try { const m = await api('/me'); me = m.user; settings = m.settings; milestones = m.milestones; if (me.approved) { toast('Approved! Welcome.'); route(); } else toast('Still waiting for approval'); }
+    catch (err) { fail(err); }
   };
 }
 
@@ -420,6 +451,8 @@ const actions = {
   async nextday() { try { await api('/admin/settings', 'POST', { unlocked_day: Number($('#ud').value) + 1 }); toast('Next day released'); reload(); } catch (e) { fail(e); } },
   async savesettings() { try { await api('/admin/settings', 'POST', { workshop_name: $('#wn').value, start_date: $('#sd').value, college: $('#cl').value }); toast('Saved'); } catch (e) { fail(e); } },
   async resetpw(el) { if (!confirm(`Reset the password for ${el.dataset.name}?`)) return; try { const r = await api(`/admin/students/${el.dataset.id}/reset-password`, 'POST'); prompt(`New password for ${el.dataset.name} (copy it now):`, r.password); } catch (e) { fail(e); } },
+  async approve(el) { try { await api(`/admin/students/${el.dataset.id}/approve`, 'POST'); toast('Student approved'); reload(); } catch (e) { fail(e); } },
+  async reject(el) { if (!confirm(`Reject and remove the registration of ${el.dataset.name}?`)) return; try { await api(`/admin/students/${el.dataset.id}/reject`, 'POST'); reload(); } catch (e) { fail(e); } },
   async toggle(el) { try { await api(`/admin/students/${el.dataset.id}/active`, 'POST', { active: el.dataset.on !== '1' }); reload(); } catch (e) { fail(e); } },
   async delstudent(el) { if (!confirm(`Delete ${el.dataset.name} and all their scores? This cannot be undone.`)) return; try { await api('/admin/students/' + el.dataset.id, 'DELETE'); reload(); } catch (e) { fail(e); } },
   async resetquiz(el) { if (!confirm('Let this student take this quiz again? Their old score is removed.')) return; try { await api(`/admin/students/${el.dataset.id}/reset-quiz`, 'POST', { day: Number(el.dataset.day) }); reload(); } catch (e) { fail(e); } },

@@ -75,13 +75,14 @@ const needAdmin = (req, res, next) => (req.user && req.user.role === 'admin' ? n
 function needStudent(req, res, next) {
   if (!req.user) return bad(res, 'Please log in', 401);
   if (req.user.role !== 'student') return bad(res, 'Students only', 403);
+  if (!req.user.approved) return bad(res, 'pending', 403);
   if (req.user.must_change) return bad(res, 'password', 403);
   if (!req.user.undertaking_at) return bad(res, 'undertaking', 403);
   next();
 }
 const publicUser = u => u && ({
   id: u.id, role: u.role, name: u.name, email: u.email, usn: u.usn, branch: u.branch,
-  must_change: !!u.must_change, undertaking: !!u.undertaking_at,
+  must_change: !!u.must_change, undertaking: !!u.undertaking_at, approved: !!u.approved,
 });
 
 // ---------- login rate limit ----------
@@ -107,6 +108,24 @@ app.post('/api/login', wrap(async (req, res) => {
   const secure = req.secure ? '; Secure' : '';
   res.setHeader('Set-Cookie', `nxs=${makeToken(u.id)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${secure}`);
   res.json({ user: publicUser(u) });
+}));
+// Student self-registration: creates the account as "pending"; an admin must approve it before the student can use the portal.
+const regAttempts = new Map();
+app.post('/api/register', wrap(async (req, res) => {
+  const now = Date.now();
+  const hits = (regAttempts.get(req.ip) || []).filter(t => now - t < 60 * 60 * 1000);
+  if (hits.length >= 10) return bad(res, 'Too many registrations from this network. Try again later.', 429);
+  const clip = (v, n) => String(v || '').trim().slice(0, n);
+  const name = clip(req.body.name, 100), email = clip(req.body.email, 150).toLowerCase();
+  const password = String(req.body.password || '');
+  if (!name) return bad(res, 'Please enter your full name');
+  if (!/^\S+@\S+\.\S+$/.test(email)) return bad(res, 'Please enter a valid email');
+  if (password.length < 8) return bad(res, 'Password must be at least 8 characters');
+  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return bad(res, 'This email is already registered. Try logging in.');
+  hits.push(now); regAttempts.set(req.ip, hits);
+  db.prepare("INSERT INTO users (role, name, usn, email, branch, mobile, pass_hash, must_change, approved) VALUES ('student', ?, ?, ?, ?, ?, ?, 0, 0)")
+    .run(name, clip(req.body.usn, 30), email, clip(req.body.branch, 60), clip(req.body.mobile, 20), await hashPasswordAsync(password));
+  res.json({ ok: true });
 }));
 app.post('/api/logout', (req, res) => {
   res.setHeader('Set-Cookie', 'nxs=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
@@ -137,6 +156,7 @@ app.post('/api/password', needLogin, wrap(async (req, res) => {
 app.get('/api/undertaking', needLogin, (req, res) => res.json({ text: undertaking, accepted_at: req.user.undertaking_at }));
 app.post('/api/undertaking', needLogin, wrap((req, res) => {
   if (req.user.role !== 'student') return bad(res, 'Students only', 403);
+  if (!req.user.approved) return bad(res, 'pending', 403);
   if (req.user.must_change) return bad(res, 'password', 403);
   const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
   if (!req.body.agree) return bad(res, 'Please tick the box to agree');
@@ -507,6 +527,7 @@ A.get('/overview', wrap((req, res) => {
   const avg = students.length ? Math.round((students.reduce((a, r) => a + r.pct, 0) / students.length) * 10) / 10 : 0;
   const today = todayIST();
   res.json({
+    pendingApprovals: db.prepare("SELECT COUNT(*) c FROM users WHERE role = 'student' AND approved = 0").get().c,
     students: students.length, signed: students.filter(r => r.undertaking_at).length,
     avgPct: avg, unlocked: sc.unlocked, maxSoFar: sc.maxSoFar, maxAll: sc.maxAll,
     activeToday: students.filter(r => r.lastActive === today).length,
@@ -531,6 +552,15 @@ A.post('/settings', wrap((req, res) => {
   res.json({ ok: true });
 }));
 
+A.get('/pending', wrap((req, res) => res.json(db.prepare("SELECT id, name, usn, email, branch, mobile, created_at FROM users WHERE role = 'student' AND approved = 0 ORDER BY id").all())));
+A.post('/students/:id/approve', wrap((req, res) => {
+  const r = db.prepare("UPDATE users SET approved = 1 WHERE id = ? AND role = 'student'").run(Number(req.params.id));
+  r.changes ? res.json({ ok: true }) : bad(res, 'Not found', 404);
+}));
+A.post('/students/:id/reject', wrap((req, res) => {
+  db.prepare("DELETE FROM users WHERE id = ? AND role = 'student' AND approved = 0").run(Number(req.params.id));
+  res.json({ ok: true });
+}));
 A.get('/students', wrap((req, res) => res.json(scores().rows)));
 A.post('/students', wrap(async (req, res) => {
   try { res.json(await addStudent(req.body)); } catch (e) { bad(res, e.message); }
@@ -576,7 +606,7 @@ A.delete('/students/:id', wrap((req, res) => {
 }));
 A.get('/final', wrap((req, res) => {
   const qs = finalQs(), max = qs.reduce((a, x) => a + x.marks, 0);
-  const students = db.prepare("SELECT id, name, usn, branch FROM users WHERE role = 'student' ORDER BY name").all().map(u => {
+  const students = db.prepare("SELECT id, name, usn, branch FROM users WHERE role = 'student' AND approved = 1 ORDER BY name").all().map(u => {
     const s = db.prepare('SELECT score, max, submitted_at FROM quiz_subs WHERE user_id = ? AND day = ?').get(u.id, FD);
     const st = db.prepare('SELECT started_at FROM final_starts WHERE user_id = ?').get(u.id);
     return { ...u, score: s ? s.score : null, submitted_at: s ? s.submitted_at : null, started: !!st };
