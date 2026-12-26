@@ -65,7 +65,7 @@ const hit = (pattern, q) => pattern.split('|').some(k => {
 function offlineAnswer(q, ctx) {
   const t = norm(q);
   if (/^(hi|hello|hey|hii|namaste|good (morning|afternoon|evening))\b/.test(t))
-    return { text: `Hi ${ctx.name.split(' ')[0]}! I'm Nex, your study buddy. Ask me about Python, web development, databases or AI/ML, paste an error you are stuck on, or ask about class timing, deadlines or your streak.`, source: 'kb' };
+    return { text: `Hi ${ctx.name.split(' ')[0]}! I'm Nex, your study buddy. Ask me about ${ctx.course}, paste an error you are stuck on, or ask about class timing, deadlines or your streak.`, source: 'kb' };
   if (/streak/.test(t)) {
     const s = ctx.streak;
     return { text: s.current > 0 ? `You're on a ${s.current}-day streak (best: ${s.longest}). ${s.todayDone ? 'Today is already counted. Come back tomorrow to keep it alive!' : 'Solve a challenge or take a quiz today to keep it going.'}` : `No active streak yet. Solve one coding challenge or quiz question today to start one!`, source: 'portal' };
@@ -105,9 +105,9 @@ function acquire() {
 function release() { const n = queue.shift(); if (n) n(); else running--; }
 
 function systemPrompt(ctx) {
-  return `You are Nex, the friendly study assistant of the Neuronix Technology 17-day workshop (Python basics, then full-stack web development, then AI/ML) for college students in India.
+  return `You are Nex, the friendly study assistant of the Neuronix Technology ${ctx.days}-day course "${ctx.course}" for college students in India.
 Rules:
-- Only help with the workshop subjects: Python, JavaScript, HTML/CSS, Node/Express, REST, SQL/SQLite, Git/GitHub, data analysis (NumPy, pandas, matplotlib), machine learning, neural networks, NLP, deployment, and how to use this portal.
+- Only help with the subjects of this course (${ctx.topics}), programming in general, and how to use this portal.
 - If asked about anything else, politely say you can only help with workshop studies and steer back.
 - Teach simply, with short explanations and tiny code examples in fenced code blocks. Keep answers under about 200 words unless asked for more.
 - For graded coding challenges, quiz questions and assignments, give hints, concepts and the debugging approach, NOT the complete answer. If the student pastes their code, point at what is wrong and why.

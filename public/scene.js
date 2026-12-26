@@ -109,11 +109,12 @@ export function mountJourney(wrap, days, opts = {}) {
   const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(5, 8, 10); scene.add(sun);
 
   const root = new THREE.Group(); scene.add(root);
-  const n = days.length, R = 3.6, STEP = 0.62;
+  // long courses are packed tighter so the whole helix stays in view
+  const n = days.length, R = 3.6, STEP = Math.min(0.62, 9.92 / Math.max(1, n - 1)), small = n > 30 ? 0.62 : 1;
   const spot = i => { const a = i * 0.66; return new THREE.Vector3(Math.cos(a) * R, (i - (n - 1) / 2) * STEP, Math.sin(a) * R); };
   const curve = new THREE.CatmullRomCurve3(days.map((_, i) => spot(i)));
   let lastDone = -1; days.forEach((d, i) => { if (d.done && lastDone === i - 1) lastDone = i; });
-  root.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.05, 8, false), new THREE.MeshBasicMaterial({ color: 0x2a4575 })));
+  root.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(160, n * 8), 0.05, 8, false), new THREE.MeshBasicMaterial({ color: 0x2a4575 })));
   if (lastDone >= 0) {
     const part = new THREE.CatmullRomCurve3(days.slice(0, lastDone + 1).map((_, i) => spot(i)));
     if (lastDone >= 1) root.add(new THREE.Mesh(new THREE.TubeGeometry(part, 120, 0.075, 8, false), new THREE.MeshBasicMaterial({ color: ORANGE })));
@@ -123,10 +124,10 @@ export function mountJourney(wrap, days, opts = {}) {
   const nodes = days.map((d, i) => {
     const state = d.done ? 'done' : d.open ? 'open' : 'locked';
     const color = state === 'done' ? ORANGE : state === 'open' ? SKY : 0x3a4f78;
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 28, 28),
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.4 * small, 28, 28),
       new THREE.MeshStandardMaterial({ color, emissive: state === 'locked' ? 0x000000 : color, emissiveIntensity: state === 'locked' ? 0 : 0.55, roughness: 0.35, metalness: 0.15 }));
     m.position.copy(spot(i)); m.userData = { i, day: d.day, state };
-    const s = numberSprite(d.day, state === 'locked' ? '#9fb3d9' : '#ffffff'); s.position.copy(m.position);
+    const s = numberSprite(d.day, state === 'locked' ? '#9fb3d9' : '#ffffff'); s.position.copy(m.position); s.scale.multiplyScalar(small);
     root.add(m, s);
     return m;
   });

@@ -80,6 +80,19 @@ Copy the `data/workshop.db` file (stop the server first, or copy `workshop.db`, 
 - **Forgot the admin password?** Stop the server, set a new `ADMIN_PASSWORD`, and delete the admin row: `sqlite3 data/workshop.db "delete from users where role='admin'"`, then start again.
 - Logins are blocked for 15 minutes after 10 wrong passwords from the same address.
 
+## Courses, batches and practice
+
+- **Admin > Settings** holds batches, courses, practice questions, workshop details, the no-paste switch and a database backup.
+- A **batch** has a course, a from date and an optional to date. It has its own students, timetable, released days, deadlines, leaderboard, final test and report. Pick the batch you are managing from the list in the top bar. After the to date students can view but not submit.
+- On the first start after this update, existing students, the timetable and released days become **Batch 1**.
+- **Practice** has Easy, Medium and Hard questions for the batch course. It counts towards the streak, not marks.
+- **No pasting:** students cannot paste or drag text into code and answer boxes (link boxes still accept it). Blocked tries are counted on the Students page. It deters copying but a determined student can get around it.
+- New and reset logins get their own temporary password.
+- Each **course** has its own length (3 to 90 days), lessons, quizzes, coding tasks, assignments, final test and project days. With `ANTHROPIC_API_KEY` set, adding a course makes Claude write its syllabus, final test and practice questions from the course name; without it the course starts empty. Only Python and JavaScript code can be run and checked in the portal.
+- Without an API key, the syllabus page gives a ready-made request to paste into any AI chat; pasting the reply back fills 5 days at a time.
+- On the syllabus page you can edit each day, build the days from a topic list, copy another course, or **Generate with Claude**. Generating needs `ANTHROPIC_API_KEY` on the server, is billed to that key, and uses `claude-opus-5-6` (change with `CLAUDE_COURSE_MODEL`). Check the lessons and answers before students see them.
+- Changing the length stretches or squeezes the syllabus and every batch timetable. Once students have submitted work, days can only be added at the end.
+
 ## Files
 
 - `server.js` web server and API

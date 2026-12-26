@@ -7,7 +7,8 @@ async function adminOverview() {
   const [o, news] = await Promise.all([api('/admin/overview'), api('/admin/announcements')]);
   settings.unlocked_day = o.unlocked;
   const max = Math.max(1, ...o.last7.map(x => x.n));
-  view().innerHTML = `<h1>Admin overview</h1>
+  view().innerHTML = `<h1>Admin overview <span class="muted" style="font-size:16px">${esc(o.batch_name)}</span></h1>
+  ${batchBoard()}
   ${o.pendingApprovals ? `<div class="card"><b>${o.pendingApprovals} student${o.pendingApprovals > 1 ? 's are' : ' is'} waiting for approval.</b> <a href="#/admin/students">Review now</a></div>` : ''}
   <div class="grid g3"><div class="kpi"><b data-count="${o.students}">0</b><span>Students enrolled (${o.signed} signed the undertaking)</span></div>
   <div class="kpi"><b data-count="${o.activeToday}">0</b><span>Learning today</span></div>
@@ -19,17 +20,14 @@ async function adminOverview() {
   <p class="small muted">A student counts as active when they solve a challenge, take a quiz, submit an assignment or ask Nex.</p>
   ${o.atRisk ? '<a href="#/admin/students">See who needs a nudge</a>' : ''}</div>
   <div class="card"><h3>Release days to students</h3><p class="muted small">Students can open Day 1 up to the day you release. Turn on automatic release to open each day on its class date.</p>
-  <div class="row"><label style="margin:0">Open up to day</label><select id="ud" style="width:90px">${Array.from({ length: 17 }, (_, i) => `<option ${i + 1 === o.manual_day ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
+  <div class="row"><label style="margin:0">Open up to day</label><select id="ud" style="width:90px">${Array.from({ length: courseLength() }, (_, i) => `<option ${i + 1 === o.manual_day ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
   <button data-act="setday">Save</button><button class="ghost" data-act="nextday">Release next day</button></div>
   <label class="opt" style="margin-top:10px"><input type="checkbox" id="ar" ${o.auto_release ? 'checked' : ''}> Open each day automatically on its class date (see Schedule)</label>
   <p class="small">Right now students can open up to <b>Day ${o.unlocked}</b>.</p></div></div>
-  <div class="card"><h3>Announcement to all students</h3><p class="muted small">Shown on every student's home page.</p>
-  <form data-act="postnews" class="row"><div class="grow"><input name="text" maxlength="400" placeholder="For example: Tomorrow's class starts at 9:30. Bring your laptop charger." required></div><button>Post</button></form>
+  <div class="card"><h3>Announcement</h3><p class="muted small">Shown on the home page of students in ${esc(o.batch_name)}.</p>
+  <form data-act="postnews" class="row"><div class="grow"><input name="text" maxlength="400" placeholder="For example: Tomorrow's class starts at 9:30. Bring your laptop charger." required></div><label class="opt" style="margin:0"><input type="checkbox" name="all"> All batches</label><button>Post</button></form>
   ${news.slice(0, 5).map(a => `<div class="row" style="justify-content:space-between;margin-top:8px"><span>${esc(a.text)} <span class="small muted">&middot; ${esc(fmtDate(a.created_at))}</span></span><button class="sm danger" data-act="delnews" data-id="${a.id}">Remove</button></div>`).join('')}</div>
-  <div class="card"><h3>Workshop details</h3><div class="grid g3"><div><label>Workshop name</label><input id="wn" value="${esc(o.workshop_name)}"></div>
-  <div><label>Start date</label><input id="sd" type="date" value="${esc(o.start_date)}"></div><div><label>College</label><input id="cl" value="${esc(o.college)}"></div></div>
-  <button style="margin-top:12px" data-act="savesettings">Save details</button>
-  <p class="small muted" style="margin-bottom:0">Study assistant: ${o.ai ? 'Claude AI is switched on.' : 'running in built-in mode (set ANTHROPIC_API_KEY on the server to switch on the AI).'}</p></div>
+  <p class="small muted">Workshop details, batches and courses are under <a href="#/admin/settings">Settings</a>. Study assistant: ${o.ai ? 'Claude AI is switched on.' : 'running in built-in mode (set ANTHROPIC_API_KEY on the server to switch on the AI).'}</p>
   <div class="card flat tableWrap"><table><tr><th colspan="3">Top 5 right now</th></tr>${o.top.map(r => `<tr><td>${r.rank}</td><td>${esc(r.name)}</td><td class="n">${r.total} marks</td></tr>`).join('') || '<tr><td class="muted">No scores yet.</td></tr>'}</table></div>`;
 }
 
@@ -43,22 +41,25 @@ function studentRows() {
   return rows.map(r => `<tr><td><a href="#/admin/student/${r.id}">${esc(r.name)}</a>${r.active ? '' : ' <span class="chip bad">Off</span>'}<div class="small muted">${esc(r.branch)}</div></td><td>${esc(r.usn)}</td>
   <td>${r.undertaking_at ? '<span class="chip ok">Signed</span>' : '<span class="chip warn">Pending</span>'}</td><td class="n">${r.total}</td>
   <td class="n"><span class="flameN">${flameSvg(r.streak ? '' : 'off')}${r.streak}</span></td><td>${esc(r.level)}</td><td>${lastSeen(r)}</td>
-  <td class="nowrap"><button class="sm ghost" data-act="resetpw" data-id="${r.id}" data-name="${esc(r.name)}">Reset password</button> <button class="sm ghost" data-act="toggle" data-id="${r.id}" data-on="${r.active ? 1 : 0}">${r.active ? 'Turn off' : 'Turn on'}</button></td></tr>`).join('')
+  <td class="nowrap">${r.paste_blocks ? `<span class="chip warn" title="Blocked paste attempts">${r.paste_blocks} paste tries</span> ` : ''}<button class="sm ghost" data-act="resetpw" data-id="${r.id}" data-name="${esc(r.name)}">Reset password</button> <button class="sm ghost" data-act="toggle" data-id="${r.id}" data-on="${r.active ? 1 : 0}">${r.active ? 'Turn off' : 'Turn on'}</button></td></tr>`).join('')
     || '<tr><td colspan="8" class="muted">No students match.</td></tr>';
 }
 async function adminStudents() {
-  const [rows, pending] = await Promise.all([api('/admin/students'), api('/admin/pending')]);
+  const [rows, pending, loose] = await Promise.all([api('/admin/students'), api('/admin/pending'), api('/admin/unassigned')]);
   stu.rows = rows;
+  const cur = currentBatch().id;
   view().innerHTML = `<h1>Students <span class="muted" style="font-size:16px">(${stu.rows.length})</span></h1>
   ${pending.length ? `<div class="card"><h3>Waiting for approval (${pending.length})</h3><div class="tableWrap"><table><tr><th>Name</th><th>USN</th><th>Email</th><th>Branch</th><th>Mobile</th><th>Registered</th><th></th></tr>${pending.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.usn)}</td><td>${esc(p.email)}</td><td>${esc(p.branch)}</td><td>${esc(p.mobile)}</td><td>${esc(fmtDate(p.created_at))}</td>
-  <td class="nowrap"><button class="sm" data-act="approve" data-id="${p.id}">Approve</button> <button class="sm danger" data-act="reject" data-id="${p.id}" data-name="${esc(p.name)}">Reject</button></td></tr>`).join('')}</table></div></div>` : ''}
+  <td class="nowrap"><select id="ap${p.id}" aria-label="Batch" style="width:auto;margin:0">${batchOpts(cur)}</select> <button class="sm" data-act="approve" data-id="${p.id}">Approve</button> <button class="sm danger" data-act="reject" data-id="${p.id}" data-name="${esc(p.name)}">Reject</button></td></tr>`).join('')}</table></div></div>` : ''}
+  ${loose.length ? `<div class="card"><h3>Not in any batch (${loose.length})</h3>${loose.map(p => `<div class="row" style="margin-top:8px"><span class="grow">${esc(p.name)} <span class="small muted">${esc(p.email)}</span></span><select id="mv${p.id}" aria-label="Batch" style="width:auto;margin:0">${batchOpts(cur)}</select><button class="sm" data-act="movebatch" data-id="${p.id}">Add to batch</button></div>`).join('')}</div>` : ''}
+  <p class="muted">New logins go into <b>${esc(currentBatch().name)}</b>. Change the batch at the top of the page.</p>
   <div class="grid g2"><div class="card"><h3>Add one student</h3><form data-act="addstudent"><div class="grid g2"><div><label>Full name</label><input name="name" required></div><div><label>USN</label><input name="usn"></div>
   <div><label>Email (used to log in)</label><input name="email" type="email" required></div><div><label>Branch</label><input name="branch"></div></div><label>Mobile</label><input name="mobile"><button style="margin-top:12px">Create login</button></form></div>
   <div class="card"><h3>Add many students</h3><p class="muted small">One student per line: Name, USN, Email, Branch, Mobile. You can paste straight from Excel.</p><form data-act="bulk"><textarea name="text" rows="6" placeholder="Asha Patil, 2SB23CS001, asha@example.com, CSE, 9876543210"></textarea><button style="margin-top:12px">Create logins</button></form></div></div>
   ${lastCreds.length ? `<div class="card"><h3>New logins (shown only now, please save them)</h3><div class="row noprint"><button class="sm" data-act="printack">Print acknowledgment</button><button class="sm ghost" data-act="credcsv">Download CSV</button><button class="sm ghost" data-act="credcopy">Copy all</button></div>
   <div class="tableWrap"><table><tr><th>Name</th><th>USN</th><th>Email</th><th>Password</th></tr>${lastCreds.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.usn)}</td><td>${esc(c.email)}</td><td class="mono"><b>${esc(c.password)}</b></td></tr>`).join('')}</table></div></div>` : ''}
   <div class="row" style="margin-bottom:12px"><input id="stq" class="search" placeholder="Search name, USN, email..." value="${esc(stu.q)}" aria-label="Search students"><label class="opt" style="margin:0"><input type="checkbox" id="strisk" ${stu.risk ? 'checked' : ''}> Only students inactive for 2+ days</label>
-  <a class="btn ghost" href="/api/admin/report.csv">Download CSV</a></div>
+  <a class="btn ghost" href="/api/admin/report.csv?batch=${cur}">Download CSV</a></div>
   <div class="card flat tableWrap"><table><tr><th>Name</th><th>USN</th><th>Undertaking</th><th class="n">Marks</th><th class="n">Streak</th><th>Level</th><th>Last active</th><th></th></tr><tbody id="strows">${studentRows()}</tbody></table></div>`;
   $('#stq').oninput = e => { stu.q = e.target.value; $('#strows').innerHTML = studentRows(); };
   $('#strisk').onchange = e => { stu.risk = e.target.checked; $('#strows').innerHTML = studentRows(); };
@@ -68,7 +69,8 @@ async function adminStudent(id) {
   view().innerHTML = `<p><a href="#/admin/students">&larr; All students</a></p><h1>${esc(u.name)}</h1>
   <div class="card"><div class="grid g3"><div><b>USN</b><br>${esc(u.usn) || '-'}</div><div><b>Email</b><br>${esc(u.email)}</div><div><b>Branch</b><br>${esc(u.branch) || '-'}</div>
   <div><b>Mobile</b><br>${esc(u.mobile) || '-'}</div><div><b>Undertaking</b><br>${u.undertaking_at ? `Signed ${esc(fmtDate(u.undertaking_at))}<br><span class="small muted">as "${esc(u.undertaking_name)}" from ${esc(u.undertaking_ip)}</span>` : '<span class="chip warn">Not signed yet</span>'}</div>
-  <div><b>Account</b><br>${u.active ? 'Active' : 'Turned off'}</div></div>
+  <div><b>Account</b><br>${u.active ? 'Active' : 'Turned off'}</div><div><b>Blocked paste tries</b><br>${u.paste_blocks}</div></div>
+  <div class="row" style="margin-top:14px"><b>Batch</b><select id="mv${u.id}" style="width:auto;margin:0">${batchOpts(u.batch_id)}</select><button class="sm" data-act="movebatch" data-id="${u.id}">Change batch</button></div>
   <div class="row" style="margin-top:14px"><button class="sm ghost" data-act="resetpw" data-id="${u.id}" data-name="${esc(u.name)}">Reset password</button><button class="sm danger" data-act="delstudent" data-id="${u.id}" data-name="${esc(u.name)}">Delete student</button></div></div>
   <div class="card"><h3 style="margin-top:0">Signed undertaking (acknowledgment letter)</h3>${u.undertaking_at ? `<p class="small muted">Signed by ${esc(u.undertaking_name)} on ${esc(fmtDate(u.undertaking_at))}. Choose "Save as PDF" in the print window.</p><button class="sm" data-act="dlundertaking" data-id="${u.id}">Download PDF</button>` : '<p class="muted" style="margin:0">Available once the student signs the undertaking.</p>'}</div>
   <div class="grid g4"><div class="kpi"><b>#${d.rank || '-'}</b><span>Rank &middot; ${d.total || 0} marks</span></div><div class="kpi"><b>${s.current}</b><span>Day streak (best ${s.longest})</span></div>
@@ -113,11 +115,11 @@ function drawFinal() {
   <div class="card flat tableWrap"><table><tr><th>#</th><th>Question</th><th class="n">Marks</th><th></th></tr>
   ${f.questions.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.text)}<div class="small muted">${x.options.map((o, j) => (j === x.answer ? '<b>' + esc(o) + '</b>' : esc(o))).join(' · ')}</div></td><td class="n">${x.marks}</td>
   <td class="nowrap"><button class="sm ghost" data-act="fqedit" data-id="${x.id}">Edit</button> <button class="sm danger" data-act="fqdel" data-id="${x.id}">Delete</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No questions yet. Click "Add question".</td></tr>'}</table></div>
-  <div class="row" style="margin:14px 0"><a class="btn ghost" href="/api/admin/final/results.csv">Download results (CSV)</a></div>
+  <div class="row" style="margin:14px 0"><a class="btn ghost" href="/api/admin/final/results.csv?batch=${batchId()}">Download results (CSV)</a></div>
   <div class="card flat tableWrap"><table><tr><th>Name</th><th>USN</th><th class="n">Score</th><th>Status</th><th></th></tr>
   ${f.students.map(s => `<tr><td><a href="#/admin/student/${s.id}">${esc(s.name)}</a></td><td>${esc(s.usn)}</td><td class="n">${s.submitted_at ? `${s.score}/${f.max}` : '-'}</td>
   <td>${s.submitted_at ? `<span class="chip ok">Submitted</span> <span class="small muted">${esc(fmtDate(s.submitted_at))}</span>` : s.started ? '<span class="chip warn">In progress</span>' : '<span class="muted">Not started</span>'}</td>
-  <td>${s.started || s.submitted_at ? `<button class="sm ghost" data-act="resetquiz" data-id="${s.id}" data-day="18">Allow retake</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No students yet.</td></tr>'}</table></div>`;
+  <td>${s.started || s.submitted_at ? `<button class="sm ghost" data-act="resetquiz" data-id="${s.id}" data-day="${FINAL}">Allow retake</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No students yet.</td></tr>'}</table></div>`;
 }
 
 // ------------------------------------------------------------------ schedule
@@ -127,7 +129,7 @@ function drawSchedule() {
   const d = sch.data, e = sch.editing && d.classes.find(c => c.day === sch.editing);
   view().innerHTML = `<h1>Schedule and trainer availability</h1><p class="muted">Everything here is shown to students on the Classes page and on their home page. Times are in IST (24-hour).</p>
   <div class="card"><h3>Start date</h3><form data-act="gendates" class="row"><div><label style="margin-top:0">First class date</label><input type="date" name="start_date" value="${esc(d.start_date)}" required></div>
-  <label class="opt" style="margin:18px 0 0"><input type="checkbox" name="skip" checked> Skip Sundays</label><div><label style="margin-top:0">&nbsp;</label><button>Fill all 17 class dates</button></div></form>
+  <label class="opt" style="margin:18px 0 0"><input type="checkbox" name="skip" checked> Skip Sundays</label><div><label style="margin-top:0">&nbsp;</label><button>Fill all ${courseLength()} class dates</button></div></form>
   <p class="small muted" style="margin-bottom:0">This replaces the date of every day. You can still change single days below. Automatic release of days is ${d.auto_release ? '<b>on</b>' : 'off'} (change it on the Overview page).</p></div>
   ${e ? `<div class="card"><h3>Day ${e.day}: ${esc(e.title)}</h3><form data-act="saveclass" data-day="${e.day}"><div class="grid g3"><div><label>Date</label><input type="date" name="class_date" value="${esc(e.class_date)}"></div>
   <div><label>Start</label><input type="time" name="start_time" value="${esc(e.start_time)}" required></div><div><label>End</label><input type="time" name="end_time" value="${esc(e.end_time)}" required></div>
@@ -214,9 +216,9 @@ Object.assign(actions, {
   },
 });
 Object.assign(forms, {
-  async postnews(f) { try { await api('/admin/announcements', 'POST', Object.fromEntries(new FormData(f))); toast('Announcement posted'); adminOverview(); } catch (e) { fail(e); } },
+  async postnews(f) { try { const v = Object.fromEntries(new FormData(f)); await api('/admin/announcements', 'POST', { text: v.text, all: !!v.all }); toast('Announcement posted'); adminOverview(); } catch (e) { fail(e); } },
   async gendates(f) {
-    if (!confirm('Replace all 17 class dates?')) return;
+    if (!confirm('Replace all class dates?')) return;
     const v = Object.fromEntries(new FormData(f));
     try { await api('/admin/classes/generate', 'POST', { start_date: v.start_date, skip_sundays: !!v.skip }); toast('Dates updated'); adminSchedule(); } catch (e) { fail(e); }
   },
@@ -227,5 +229,35 @@ Object.assign(forms, {
     try { await api(id ? '/admin/assignments/' + id : '/admin/assignments', id ? 'PUT' : 'POST', Object.fromEntries(new FormData(f))); asg.editing = null; toast('Saved'); adminAssignments(); } catch (e) { fail(e); }
   },
   async gradeasg(f) { try { await api(`/admin/assignment-subs/${f.dataset.uid}/${f.dataset.m}/grade`, 'POST', Object.fromEntries(new FormData(f))); toast('Marks saved'); adminReviews(); } catch (e) { fail(e); } },
-  async replydoubt(f) { try { await api(`/admin/doubts/${f.dataset.id}/reply`, 'POST', Object.fromEntries(new FormData(f))); toast('Answer sent'); adminDoubts(); } catch (e) { fail(e); } },
+  async replydoubt(f) { try { await api(`/admin/doubts/${f.dataset.id}/reply`, 'POST', Object.fromEntries(new FormData(f))); toast('Answer sent'); adminDoubts(); checkDoubts(); } catch (e) { fail(e); } },
+});
+
+// ------------------------------------------------------------------ doubt notifications
+const bell = { count: 0, items: [], seen: null, open: false };
+const bellHtml = () => '<div class="bellbox"><button type="button" class="ghost sm" id="bell" data-act="bell" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="bellcount"></span></button><div id="bellpanel" hidden></div></div>';
+function drawBell() {
+  const btn = $('#bell'); if (!btn) return;
+  const label = bell.count ? `${bell.count} unanswered doubt${bell.count > 1 ? 's' : ''}` : 'No new doubts';
+  btn.title = label; btn.setAttribute('aria-label', label); btn.setAttribute('aria-expanded', String(bell.open));
+  $('#bellcount').textContent = bell.count || '';
+  const p = $('#bellpanel'); p.hidden = !bell.open;
+  p.innerHTML = `<b>${label}</b>${bell.items.map(x => `<a href="#/admin/doubts" data-act="belldoubt"><strong>${esc(x.name)}</strong><span>${esc(x.text)}</span><small>${esc(fmtDate(x.created_at))}</small></a>`).join('')}`;
+}
+async function checkDoubts() {
+  if (!me || me.role !== 'admin' || me.must_change) { bell.seen = null; bell.count = 0; bell.items = []; bell.open = false; document.title = document.title.replace(/^\(\d+\) /, ''); return; }
+  let d;
+  try { d = await api('/admin/doubts/notify'); } catch { return; }
+  const newest = d.items.length ? d.items[0].id : 0;
+  if (bell.seen !== null && newest > bell.seen) toast(`New doubt from ${d.items[0].name}`);
+  bell.seen = Math.max(bell.seen || 0, newest);
+  bell.count = d.count; bell.items = d.items;
+  document.title = (d.count ? `(${d.count}) ` : '') + document.title.replace(/^\(\d+\) /, '');
+  drawBell();
+}
+setInterval(checkDoubts, 15000);
+window.addEventListener('hashchange', () => { bell.open = false; checkDoubts(); });
+document.addEventListener('click', e => { if (bell.open && !e.target.closest('.bellbox')) { bell.open = false; drawBell(); } });
+Object.assign(actions, {
+  bell() { bell.open = !bell.open; drawBell(); if (bell.open) checkDoubts(); },
+  belldoubt() { bell.open = false; drawBell(); if (location.hash === '#/admin/doubts') route(); },
 });

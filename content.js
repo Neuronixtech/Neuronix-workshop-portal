@@ -377,7 +377,7 @@ const defaults = { startTime: '10:00', endTime: '16:00', trainer: 'Neuronix trai
 const officeHours = [1, 2, 3, 4, 5, 6].map(w => ({ weekday: w, start: '16:00', end: '17:00', trainer: 'Neuronix trainer', topic: 'Doubt clearing', mode: 'Offline' }));
 
 // Final test (stored as quiz questions with day = 18). Covers the whole internship. The admin can edit these on the Content page.
-const FINAL_DAY = 18;
+const FINAL_DAY = 1000; // the final test is stored as quiz questions on this "day"
 const fq = (text, options, answer) => ({ day: FINAL_DAY, text, options, answer, marks: 2 });
 const finalQuestions = [
   fq('What does len([1, 2, 3]) return in Python?', ['2', '3', '4', 'It raises an error'], 1),
@@ -403,3 +403,17 @@ const finalQuestions = [
 ];
 
 module.exports = { FINAL_DAY, finalQuestions, milestones, days, challenges, questions, undertaking, assignments, levels, defaults, officeHours };
+
+// Starter practice questions (the admin can add, edit and remove them under Settings).
+const pq = (level, title, prompt, starter, tests) => ({ level, title, prompt, starter, tests });
+module.exports.practice = [
+  pq('easy', 'Add two numbers', 'Write add(a, b) that returns the sum.', 'def add(a, b):\n    pass\n', [['add(2, 3)', '5'], ['add(-1, 1)', '0']]),
+  pq('easy', 'Even or odd', 'Write is_even(n) that returns True when n is even.', 'def is_even(n):\n    pass\n', [['is_even(4)', 'True'], ['is_even(7)', 'False']]),
+  pq('easy', 'Count vowels', 'Write vowels(s) that returns how many vowels are in s.', 'def vowels(s):\n    pass\n', [["vowels('python')", '1'], ["vowels('AEiou')", '5']]),
+  pq('medium', 'Reverse the words', 'Write rev(s) that returns the words of s in reverse order.', 'def rev(s):\n    pass\n', [["rev('I love code')", "'code love I'"], ["rev('hi')", "'hi'"]]),
+  pq('medium', 'Second largest', 'Write second(nums) that returns the second largest different number.', 'def second(nums):\n    pass\n', [['second([1, 5, 3])', '3'], ['second([9, 9, 4])', '4']]),
+  pq('medium', 'Word frequency', 'Write freq(s) that returns a dictionary of word counts.', 'def freq(s):\n    pass\n', [["freq('a b a')", "{'a': 2, 'b': 1}"], ["freq('x')", "{'x': 1}"]]),
+  pq('hard', 'Balanced brackets', 'Write balanced(s) that returns True when (), [] and {} are correctly matched.', 'def balanced(s):\n    pass\n', [["balanced('{[()]}')", 'True'], ["balanced('([)]')", 'False'], ["balanced('((')", 'False']]),
+  pq('hard', 'Longest unique substring', 'Write longest(s) that returns the length of the longest substring without repeated characters.', 'def longest(s):\n    pass\n', [["longest('abcabcbb')", '3'], ["longest('bbbb')", '1'], ["longest('pwwkew')", '3']]),
+  pq('hard', 'Merge intervals', 'Write merge(v) that merges overlapping [start, end] pairs and returns them sorted.', 'def merge(v):\n    pass\n', [['merge([[1,3],[2,6],[8,10]])', '[[1, 6], [8, 10]]'], ['merge([[1,4],[4,5]])', '[[1, 5]]']]),
+];

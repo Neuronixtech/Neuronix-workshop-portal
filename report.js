@@ -1,13 +1,16 @@
 const fs = require('fs');
 const path = require('path');
-const { db, getSetting, studentScores, maxScores, milestones } = require('./db');
+const { db, getSetting, studentScores, getBatch, firstBatch, getCourse, milestonesFor, courseTitle } = require('./db');
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let logoData = '';
 try { logoData = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'public', 'logo.png')).toString('base64'); } catch {}
 
-function renderReport({ shared }) {
-  const sc = studentScores({ engagement: true });
+function renderReport({ shared, batchId }) {
+  const batch = getBatch(batchId) || firstBatch(), bid = Number(batch.id);
+  const sc = studentScores({ engagement: true, batchId: bid });
+  const inBatch = `user_id IN (SELECT id FROM users WHERE batch_id = ${bid})`;
+  const course = getCourse(batch.course_id), cid = Number(course.id);
   const students = sc.rows;
   const unlocked = sc.unlocked;
   const n = students.length;
@@ -19,11 +22,11 @@ function renderReport({ shared }) {
   const avgStreak = n ? Math.round(students.reduce((a, s) => a + s.streak, 0) / n * 10) / 10 : 0;
   const when = new Date().toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
 
-  const days = db.prepare('SELECT day, track, title FROM days ORDER BY day').all().filter(d => d.day <= unlocked).map(d => {
-    const qs = db.prepare('SELECT COALESCE(SUM(marks),0) s FROM questions WHERE day = ?').get(d.day).s;
-    const q = db.prepare('SELECT COUNT(*) c, COALESCE(SUM(score),0) s FROM quiz_subs WHERE day = ?').get(d.day);
-    const chTotal = db.prepare('SELECT COUNT(*) c, COALESCE(SUM(marks),0) m FROM challenges WHERE day = ?').get(d.day);
-    const solved = db.prepare(`SELECT COUNT(*) c FROM challenge_subs s JOIN challenges c ON c.id = s.challenge_id WHERE c.day = ? AND s.total > 0 AND s.passed = s.total`).get(d.day).c;
+  const days = db.prepare('SELECT day, track, title FROM course_days WHERE course_id = ? ORDER BY day').all(cid).filter(d => d.day <= unlocked).map(d => {
+    const qs = db.prepare('SELECT COALESCE(SUM(marks),0) s FROM questions WHERE course_id = ? AND day = ?').get(cid, d.day).s;
+    const q = db.prepare(`SELECT COUNT(*) c, COALESCE(SUM(score),0) s FROM quiz_subs WHERE day = ? AND ${inBatch}`).get(d.day);
+    const chTotal = db.prepare('SELECT COUNT(*) c, COALESCE(SUM(marks),0) m FROM challenges WHERE course_id = ? AND day = ?').get(cid, d.day);
+    const solved = db.prepare(`SELECT COUNT(*) c FROM challenge_subs s JOIN challenges c ON c.id = s.challenge_id WHERE c.day = ? AND s.total > 0 AND s.passed = s.total AND s.${inBatch}`).get(d.day).c;
     return {
       ...d,
       quizDone: q.c,
@@ -32,8 +35,8 @@ function renderReport({ shared }) {
     };
   });
 
-  const mile = milestones.filter(m => m.day <= unlocked).map(m => {
-    const r = db.prepare('SELECT COUNT(*) sub, COUNT(marks) gr, COALESCE(AVG(marks),0) av FROM projects WHERE milestone = ?').get(m.id);
+  const mile = milestonesFor(cid).filter(m => m.day <= unlocked).map(m => {
+    const r = db.prepare(`SELECT COUNT(*) sub, COUNT(marks) gr, COALESCE(AVG(marks),0) av FROM projects WHERE milestone = ? AND ${inBatch}`).get(m.id);
     return { ...m, sub: r.sub, gr: r.gr, avg: Math.round(r.av) };
   });
 
@@ -56,7 +59,7 @@ td.n,th.n{text-align:right}.bar{background:#e4e9f3;border-radius:6px;height:8px;
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}.page{padding:18px}table{font-size:12px}}
 @media print{body{background:#fff}.page{margin:0;padding:0;box-shadow:none}.btns{display:none}h2{break-after:avoid}tr{break-inside:avoid}}
 </style></head><body><div class="page">
-<header><div><h1>${esc(getSetting('workshop_name'))}</h1><div class="muted">Progress report for management · ${esc(getSetting('college'))}<br>Generated ${esc(when)} · Day ${unlocked} of 17 unlocked</div></div>${logoData ? `<img src="${logoData}" alt="Neuronix Technology">` : ''}</header>
+<header><div><h1>${esc(courseTitle(course))}</h1><div class="muted">Progress report for management · ${esc(batch.name)} (${esc(batch.course)}) · ${esc(getSetting('college'))}<br>Generated ${esc(when)} · Day ${unlocked} of ${course.duration} unlocked</div></div>${logoData ? `<img src="${logoData}" alt="Neuronix Technology">` : ''}</header>
 <div class="btns"><button onclick="window.print()">Print or save as PDF</button></div>
 <div class="kpis">
 <div class="kpi"><b>${n}</b>Students enrolled</div>

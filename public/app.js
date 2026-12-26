@@ -8,12 +8,14 @@ let me = null, settings = {}, milestones = [];
 async function api(path, method = 'GET', body) {
   const opt = { method, credentials: 'same-origin' };
   if (method !== 'GET') { opt.headers = { 'Content-Type': 'application/json' }; opt.body = JSON.stringify(body || {}); }
+  if (path.startsWith('/admin/')) opt.headers = { ...opt.headers, 'X-Batch': String(batchId()), ...(location.hash === '#/admin/content' && contentSel.id ? { 'X-Course': String(contentSel.id) } : {}) };
   const r = await fetch('/api' + path, opt);
   let data = {};
   try { data = await r.json(); } catch {}
   if (!r.ok) {
     if (r.status === 401 && path !== '/login') { me = null; location.hash = '#/login'; }
     if (r.status === 403 && data.error === 'pending') { me.approved = false; route(); }
+    if (r.status === 403 && (data.error === 'nobatch' || data.error === 'notstarted')) loadMe().then(route).catch(() => {});
     if (r.status === 403 && data.error === 'password') { me.must_change = true; location.hash = '#/password'; }
     if (r.status === 403 && data.error === 'undertaking') { me.undertaking = false; location.hash = '#/undertaking'; }
     throw new Error(data.error || 'Something went wrong');
@@ -28,7 +30,7 @@ function toast(msg, bad) {
 const fail = e => toast(e.message, true);
 const fmtDate = s => (s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const pctBar = p => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, p || 0))}%"></i></div>`;
-const trackColor = t => ({ Python: '#ff741f', 'Full Stack': '#4aa8e8', 'AI / ML': '#7bc043' }[t] || '#999');
+const trackColor = t => ({ Python: '#ff741f', 'Full Stack': '#4aa8e8', 'AI / ML': '#7bc043' }[t] || ['#8b6fd6', '#2bb3a3', '#d9668f', '#c99a2e'][[...String(t)].reduce((a, c) => a + c.charCodeAt(0), 0) % 4]);
 const flameSvg = (cls = '') => `<svg class="flame ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-3 7.2C7.2 11.7 6 13.5 6 16a6 6 0 0 0 12 0c0-2.4-1-4-2.2-5.4-.4 1.6-1.3 2.4-2.3 2.9.6-3.6-.2-8.2-1.5-11.5z" fill="#ff741f"/><path d="M12 22a3.5 3.5 0 0 0 3.5-3.5c0-1.9-1.4-2.7-2.3-4.2-.6 1-2.2 2-2.9 3.3A3.5 3.5 0 0 0 12 22z" fill="#ffd166"/></svg>`;
 const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
 const WDN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -71,34 +73,44 @@ async function runCode(lang, mode, code, tests) {
 
 // ---------------------------------------------------------------- layout
 function renderTop() {
-  const ready = me && me.role === 'student' && me.approved && !me.must_change && me.undertaking;
+  const ready = isReady();
   const nav = !me ? [] : me.role === 'admin'
-    ? [['#/admin', 'Overview'], ['#/admin/students', 'Students'], ['#/admin/schedule', 'Schedule'], ['#/admin/content', 'Content'], ['#/admin/assignments', 'Assignments'], ['#/admin/reviews', 'Reviews'], ['#/admin/final', 'Final test'], ['#/admin/doubts', 'Doubts'], ['#/admin/report', 'Report']]
-    : !ready ? [] : [['#/', 'Home'], ['#/classes', 'Classes'], ['#/assignments', 'Assignments'], ['#/playground', 'Playground'], ['#/projects', 'Projects'], ['#/final', 'Final test'], ['#/leaderboard', 'Leaderboard']];
+    ? [['#/admin', 'Overview'], ['#/admin/students', 'Students'], ['#/admin/schedule', 'Schedule'], ['#/admin/content', 'Content'], ['#/admin/assignments', 'Assignments'], ['#/admin/reviews', 'Reviews'], ['#/admin/final', 'Final test'], ['#/admin/doubts', 'Doubts'], ['#/admin/report', 'Report'], ['#/admin/settings', 'Settings']]
+    : !ready ? [] : [['#/', 'Home'], ['#/classes', 'Classes'], ['#/practice', 'Practice'], ['#/assignments', 'Assignments'], ['#/playground', 'Playground'], ['#/projects', 'Projects'], ['#/final', 'Final test'], ['#/leaderboard', 'Leaderboard']];
   const cur = location.hash || '#/';
   const on = h => cur === h || (h === '#/' && cur.startsWith('#/day/')) || (h === '#/admin/students' && cur.startsWith('#/admin/student/')) || (!['#/', '#/admin'].includes(h) && cur.startsWith(h));
+  $('#top').classList.remove('open');
   $('#top').innerHTML = `<a class="logo" href="#/"><img src="/logo.png" alt="Neuronix Technology"></a>
+  ${nav.length ? '<button type="button" id="menu-btn" class="ghost sm" data-act="menu" aria-expanded="false">&#9776; Menu</button>' : ''}
   <nav>${nav.map(([h, t]) => `<a href="${h}" class="${on(h) ? 'on' : ''}">${t}</a>`).join('')}</nav>
-  ${me ? `<div class="who">${ready ? `<span class="flamechip ${me.streak ? '' : 'off'}" id="flame" title="Your learning streak">${flameSvg(me.streak ? '' : 'off')}<b>${me.streak || 0}</b></span>` : ''}
-  ${esc(me.name)} ${me.role === 'admin' ? '<span class="pill">Admin</span>' : ''}
-  ${me.must_change ? '' : '<a href="#/account" style="color:#cfd8ee">Account</a>'}<button class="ghost sm" data-act="motion" title="Turn animations on or off">${fx.reduced ? 'Motion off' : 'Motion on'}</button><button class="ghost sm" data-act="logout">Log out</button></div>` : ''}`;
+  ${me ? `<div class="who">${me.role === 'admin' ? batchPicker() + (me.must_change ? '' : bellHtml()) : ''}${ready ? `<span class="flamechip ${me.streak ? '' : 'off'}" id="flame" title="Your learning streak">${flameSvg(me.streak ? '' : 'off')}<b>${me.streak || 0}</b></span>` : ''}
+  <span class="uname">${esc(me.name)}</span> ${me.role === 'admin' ? '<span class="pill">Admin</span>' : ''}
+  ${me.must_change ? '' : '<a href="#/account" style="color:#cfd8ee">Account</a>'}<button class="ghost sm" data-act="motion" title="Turn animations on or off">${fx.reduced ? 'Motion off' : 'Motion on'}</button><button class="ghost sm" data-act="logout">Log out</button></div>` : ''}${ready && me.batch.state === 'ended' ? '<div class="ended" style="flex-basis:100%">Your batch has ended. You can view your work but not submit anything new.</div>' : ''}`;
+  if (me && me.role === 'admin') drawBell();
+}
+const isReady = () => !!(me && me.role === 'student' && me.approved && !me.must_change && me.undertaking && me.batch && me.batch.state !== 'upcoming');
+async function loadMe() {
+  const d = await api('/me');
+  me = d.user; me.batch = d.batch; settings = d.settings; milestones = d.milestones;
+  return me;
 }
 
 async function boot() {
-  try { const d = await api('/me'); me = d.user; settings = d.settings; milestones = d.milestones; } catch { me = null; }
+  try { await loadMe(); } catch { me = null; }
   route();
+  checkDoubts();
 }
 window.addEventListener('hashchange', route);
 
 const timers = [];
 const every = (fn, ms) => { fn(); timers.push(setInterval(fn, ms)); };
-function clearTimers() { while (timers.length) clearInterval(timers.pop()); }
+function clearTimers() { while (timers.length) clearInterval(timers.pop()); } // also cancels timeouts
 
 async function route() {
   const h = location.hash || '#/';
   clearTimers(); fx.dispose();
   if (h !== '#/login' && h !== '#/register') fx.stopNetwork();
-  const ready = me && me.role === 'student' && me.approved && !me.must_change && me.undertaking;
+  const ready = isReady();
   ready ? mountChat() : unmountChat();
   if (!me) { renderTop(); return h === '#/register' ? renderRegister() : h === '#/login' ? renderLogin() : (location.hash = '#/login'); }
   if (h === '#/login' || h === '#/register') return (location.hash = me.role === 'admin' ? '#/admin' : '#/');
@@ -106,7 +118,10 @@ async function route() {
   window.scrollTo(0, 0);
   try {
     if (me.role === 'admin') {
+      await loadBatches(); renderTop();
       if (h === '#/account') return await renderAccount();
+      if (h === '#/admin/settings') return await adminSettings();
+      if (h.startsWith('#/admin/course/')) return await adminCourse(h.split('/').pop());
       if (h === '#/admin/students') return await adminStudents();
       if (h.startsWith('#/admin/student/')) return await adminStudent(h.split('/').pop());
       if (h === '#/admin/schedule') return await adminSchedule();
@@ -124,6 +139,8 @@ async function route() {
     if (!me.undertaking) return h === '#/undertaking' ? await renderUndertaking() : (location.hash = '#/undertaking');
     if (h === '#/password' || h === '#/undertaking') return (location.hash = '#/');
     if (h === '#/account') return await renderAccount();
+    if (!isReady()) return renderNoBatch();
+    if (h === '#/practice') return await renderPractice();
     if (h.startsWith('#/day/')) { const p = h.split('/'); return await renderDay(Number(p[2]), p[3]); }
     if (h === '#/final') return await renderFinal();
     if (h === '#/classes') return await renderClasses();
@@ -149,7 +166,7 @@ function renderLogin() {
     e.preventDefault();
     try {
       const d = await api('/login', 'POST', { email: $('#em').value, password: $('#pw').value });
-      const m = await api('/me'); me = m.user; settings = m.settings; milestones = m.milestones;
+      await loadMe();
       location.hash = d.user.role === 'admin' ? '#/admin' : '#/'; route();
     } catch (err) { $('#le').textContent = err.message; }
   };
@@ -179,7 +196,7 @@ function renderPending() {
   <p>Hi ${esc(me.name)}, your registration has been received. An admin needs to approve it before you can open the workshop. Please check back soon.</p>
   <button id="chk">Check again</button></div>`;
   $('#chk').onclick = async () => {
-    try { const m = await api('/me'); me = m.user; settings = m.settings; milestones = m.milestones; if (me.approved) { toast('Approved! Welcome.'); route(); } else toast('Still waiting for approval'); }
+    try { await loadMe(); if (me.approved) { toast('Approved! Welcome.'); route(); } else toast('Still waiting for approval'); }
     catch (err) { fail(err); }
   };
 }
@@ -211,7 +228,7 @@ async function renderUndertaking() {
   <label class="opt" style="margin-top:12px"><input type="checkbox" id="ag"> I have read and understood this undertaking and I agree to it voluntarily.</label>
   <div class="err" id="ue"></div><button id="ub">I agree and sign</button></div>`;
   $('#ub').onclick = async () => {
-    try { await api('/undertaking', 'POST', { name: $('#sn').value, agree: $('#ag').checked }); me.undertaking = true; toast('Undertaking signed. Welcome!'); location.hash = '#/'; route(); }
+    try { await api('/undertaking', 'POST', { name: $('#sn').value, agree: $('#ag').checked }); await loadMe(); toast('Undertaking signed. Welcome!'); location.hash = '#/'; route(); }
     catch (err) { $('#ue').textContent = err.message; }
   };
 }
@@ -227,7 +244,7 @@ async function renderDay(n, tab) {
 function drawDay() {
   const { day, challenges, quiz } = dayState.data, tab = dayState.tab;
   const tabs = [['lesson', 'Lesson'], ['code', `Coding (${challenges.length})`], ['quiz', `Quiz (${quiz.questions.length})`]];
-  view().innerHTML = `<p><a href="#/">&larr; All days</a></p><div class="row"><span class="pill" style="background:${trackColor(day.track)}">${esc(day.track)}</span><span class="muted">Day ${day.day} of 17</span></div>
+  view().innerHTML = `<p><a href="#/">&larr; All days</a></p><div class="row"><span class="pill" style="background:${trackColor(day.track)}">${esc(day.track)}</span><span class="muted">Day ${day.day} of ${courseLength()}</span></div>
   <h1 style="margin-top:8px">${esc(day.title)}</h1><p class="muted">${esc(day.summary)}</p>
   <div class="tabs">${tabs.map(([k, t]) => `<button data-act="tab" data-k="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
   <div id="pane"></div>`;
@@ -272,7 +289,7 @@ async function renderFinal() {
   if (!f.open) {
     const off = f.now - Date.now(), wait = f.startsAt ? Math.max(0, Math.floor((f.startsAt - (Date.now() + off)) / 1000)) : null;
     view().innerHTML = `<h1>${esc(f.title)}</h1><div class="card">${wait !== null ? `<p>The test starts in</p><div class="chip warn" id="fstartcd" style="font-size:28px;padding:10px 18px">--:--:--</div><p class="small muted">Starts ${esc(new Date(f.startsAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}. This page opens the test by itself when the countdown ends.</p>` : '<p>The test is not open yet. Your trainer will open it on the last day of the workshop.</p>'}
-    <p>${f.count} questions, ${f.max} marks, ${f.minutes} minutes, one attempt.</p><p class="muted small">It covers everything you learned: Python, web development, JavaScript, Node.js and AI / ML. Keep your notes handy and revise before it opens.</p><a href="#/">Back to home</a></div>`;
+    <p>${f.count} questions, ${f.max} marks, ${f.minutes} minutes, one attempt.</p><p class="muted small">It covers everything you learned in ${esc(me.batch.course)}. Keep your notes handy and revise before it opens.</p><a href="#/">Back to home</a></div>`;
     if (wait !== null) {
       const fmt = n => String(n).padStart(2, '0');
       const tick = () => {
@@ -351,16 +368,17 @@ async function adminContent() {
   [content.qs, content.cs] = await Promise.all([api('/admin/questions'), api('/admin/challenges')]);
   drawContent();
 }
-const dayOpts = (sel, withFinal = true) => Array.from({ length: withFinal ? 18 : 17 }, (_, i) => `<option value="${i + 1}" ${Number(sel) === i + 1 ? 'selected' : ''}>${i === 17 ? 'Final test' : 'Day ' + (i + 1)}</option>`).join('');
+const dayOpts = (sel, withFinal = true) => [...Array.from({ length: courseLength() }, (_, i) => i + 1), ...(withFinal ? [FINAL] : [])].map(d => `<option value="${d}" ${Number(sel) === d ? 'selected' : ''}>${d === FINAL ? 'Final test' : 'Day ' + d}</option>`).join('');
 function drawContent() {
   const c = content, list = (c.tab === 'q' ? c.qs : c.cs).filter(x => !c.day || x.day === c.day);
-  view().innerHTML = `<h1>Content</h1><div class="tabs"><button data-act="ctab" data-k="q" class="${c.tab === 'q' ? 'on' : ''}">Quiz questions (${c.qs.length})</button><button data-act="ctab" data-k="c" class="${c.tab === 'c' ? 'on' : ''}">Coding challenges (${c.cs.length})</button></div>
+  view().innerHTML = `<h1>Content</h1><div class="row"><label style="margin:0" for="ccourse">Course</label><select id="ccourse" style="width:260px">${courseOpts(shownCourse().id)}</select><a href="#/admin/course/${shownCourse().id}">Open its syllabus</a></div><div class="tabs"><button data-act="ctab" data-k="q" class="${c.tab === 'q' ? 'on' : ''}">Quiz questions (${c.qs.length})</button><button data-act="ctab" data-k="c" class="${c.tab === 'c' ? 'on' : ''}">Coding challenges (${c.cs.length})</button></div>
   <div class="row" style="margin-bottom:14px"><select id="cday" style="width:140px"><option value="0">All days</option>${dayOpts(c.day)}</select><button data-act="cnew">Add ${c.tab === 'q' ? 'question' : 'challenge'}</button></div>
   <div id="editor">${c.editing ? editorForm() : ''}</div>
   <div class="card flat tableWrap"><table><tr><th>Day</th><th>${c.tab === 'q' ? 'Question' : 'Challenge'}</th><th class="n">Marks</th><th></th></tr>
   ${list.map(x => `<tr><td>${x.day}</td><td>${esc(c.tab === 'q' ? x.text : x.title)}<div class="small muted">${c.tab === 'q' ? x.options.map((o, i) => (i === x.answer ? '<b>' + esc(o) + '</b>' : esc(o))).join(' · ') : (x.lang === 'python' ? 'Python' : 'JavaScript') + ' · ' + x.tests.length + ' tests'}</div></td><td class="n">${x.marks}</td>
   <td class="nowrap"><button class="sm ghost" data-act="cedit" data-id="${x.id}">Edit</button> <button class="sm danger" data-act="cdel" data-id="${x.id}">Delete</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nothing here yet.</td></tr>'}</table></div>`;
   $('#cday').onchange = e => { content.day = Number(e.target.value); drawContent(); };
+  $('#ccourse').onchange = e => { contentSel.id = Number(e.target.value); content.day = 0; content.editing = null; adminContent().catch(fail); };
 }
 function editorForm() {
   const c = content, x = c.editing;
@@ -372,7 +390,7 @@ function editorForm() {
     <div class="row" style="margin-top:12px"><button>Save</button><button type="button" class="ghost" data-act="cancel">Cancel</button></div></form></div>`;
   }
   const tests = (x.tests || []).map(t => `${t[0]} -> ${t[1]}${t[2] ? ' @@ ' + t[2] : ''}`).join('\n');
-  return `<div class="card"><h3>${x.id ? 'Edit' : 'New'} coding challenge</h3><form data-act="savec"><div class="grid g3"><div><label>Day</label><select name="day">${dayOpts(x.day || (c.day && c.day <= 17 ? c.day : 1), false)}</select></div>
+  return `<div class="card"><h3>${x.id ? 'Edit' : 'New'} coding challenge</h3><form data-act="savec"><div class="grid g3"><div><label>Day</label><select name="day">${dayOpts(x.day || (c.day && c.day !== FINAL ? c.day : 1), false)}</select></div>
   <div><label>Language</label><select name="lang"><option value="python" ${x.lang !== 'javascript' ? 'selected' : ''}>Python</option><option value="javascript" ${x.lang === 'javascript' ? 'selected' : ''}>JavaScript</option></select></div><div><label>Marks</label><input name="marks" type="number" min="1" value="${x.marks || 10}"></div></div>
   <label>Title</label><input name="title" value="${esc(x.title)}" required><label>Task for the student</label><textarea name="prompt" rows="3">${esc(x.prompt)}</textarea>
   <label>Starter code</label><textarea name="starter" class="code" style="min-height:110px">${esc(x.starter)}</textarea>
@@ -387,7 +405,7 @@ async function adminReport() {
   const live = links.filter(l => !l.revoked);
   view().innerHTML = `<h1>Scoreboard and management report</h1>
   <div class="card"><h3>Share with management</h3><p class="muted">Create a private link that shows the live report without a login. Anyone with the link can read it, so send it only to the management team. You can withdraw a link at any time.</p>
-  <div class="row"><a class="btn ghost" href="/api/admin/report.html" target="_blank">Open report (print or save as PDF)</a><a class="btn ghost" href="/api/admin/report.csv">Download CSV</a><button data-act="newshare">Create private share link</button></div>
+  <div class="row"><a class="btn ghost" href="/api/admin/report.html?batch=${batchId()}" target="_blank">Open report (print or save as PDF)</a><a class="btn ghost" href="/api/admin/report.csv?batch=${batchId()}">Download CSV</a><button data-act="newshare">Create private share link</button></div>
   ${live.map(l => { const url = location.origin + '/r/' + l.token; return `<div class="box"><div class="row"><div class="grow mono small" style="word-break:break-all">${esc(url)}</div><button class="sm" data-act="copy" data-url="${esc(url)}">Copy</button><button class="sm danger" data-act="revoke" data-t="${l.token}">Withdraw</button></div><div class="small muted">Created ${esc(fmtDate(l.created_at))}</div></div>`; }).join('')}</div>
   <div class="card flat tableWrap"><table><tr><th>Rank</th><th>Name</th><th>USN</th><th class="n">Coding</th><th class="n">Quizzes</th><th class="n">Assign.</th><th class="n">Projects</th><th class="n">Streak</th><th class="n">Total</th><th class="n">%</th></tr>
   ${rows.map(r => `<tr><td>${r.rank}</td><td><a href="#/admin/student/${r.id}">${esc(r.name)}</a></td><td>${esc(r.usn)}</td><td class="n">${r.coding}</td><td class="n">${r.quiz}</td><td class="n">${r.assign}</td><td class="n">${r.project}</td><td class="n">${r.streak}</td><td class="n"><b>${r.total}</b></td><td class="n">${r.pct}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">No students yet.</td></tr>'}</table></div>`;
@@ -403,7 +421,8 @@ const parseTests = text => text.split('\n').map(l => l.trim()).filter(Boolean).m
 const reload = () => route();
 const actions = {
   motion() { fx.toggle(); renderTop(); route(); toast(fx.reduced ? 'Animations turned off' : 'Animations turned on'); },
-  async logout() { await api('/logout', 'POST'); unmountChat(); me = null; location.hash = '#/login'; route(); },
+  menu(el) { el.setAttribute('aria-expanded', String($('#top').classList.toggle('open'))); },
+  async logout() { await api('/logout', 'POST'); unmountChat(); me = null; settings = {}; location.hash = '#/login'; route(); },
   tab(el) { dayState.tab = el.dataset.k; drawDay(); },
   async run(el) {
     const c = dayState.data.challenges.find(x => x.id == el.dataset.id), out = $('#out' + c.id);
@@ -449,9 +468,9 @@ const actions = {
   },
   async setday() { try { await api('/admin/settings', 'POST', { unlocked_day: Number($('#ud').value) }); toast('Days released'); reload(); } catch (e) { fail(e); } },
   async nextday() { try { await api('/admin/settings', 'POST', { unlocked_day: Number($('#ud').value) + 1 }); toast('Next day released'); reload(); } catch (e) { fail(e); } },
-  async savesettings() { try { await api('/admin/settings', 'POST', { workshop_name: $('#wn').value, start_date: $('#sd').value, college: $('#cl').value }); toast('Saved'); } catch (e) { fail(e); } },
+  async movebatch(el) { try { await api(`/admin/students/${el.dataset.id}/batch`, 'POST', { batch_id: Number($('#mv' + el.dataset.id).value) }); toast('Batch changed'); reload(); } catch (e) { fail(e); } },
   async resetpw(el) { if (!confirm(`Reset the password for ${el.dataset.name}?`)) return; try { const r = await api(`/admin/students/${el.dataset.id}/reset-password`, 'POST'); prompt(`New password for ${el.dataset.name} (copy it now):`, r.password); } catch (e) { fail(e); } },
-  async approve(el) { try { await api(`/admin/students/${el.dataset.id}/approve`, 'POST'); toast('Student approved'); reload(); } catch (e) { fail(e); } },
+  async approve(el) { try { await api(`/admin/students/${el.dataset.id}/approve`, 'POST', { batch_id: Number($('#ap' + el.dataset.id).value) }); toast('Student approved'); reload(); } catch (e) { fail(e); } },
   async reject(el) { if (!confirm(`Reject and remove the registration of ${el.dataset.name}?`)) return; try { await api(`/admin/students/${el.dataset.id}/reject`, 'POST'); reload(); } catch (e) { fail(e); } },
   async toggle(el) { try { await api(`/admin/students/${el.dataset.id}/active`, 'POST', { active: el.dataset.on !== '1' }); reload(); } catch (e) { fail(e); } },
   async delstudent(el) { if (!confirm(`Delete ${el.dataset.name} and all their scores? This cannot be undone.`)) return; try { await api('/admin/students/' + el.dataset.id, 'DELETE'); reload(); } catch (e) { fail(e); } },
@@ -461,7 +480,8 @@ const actions = {
     const w = window.open('', '_blank');
     if (!w) return toast('Allow pop-ups to download');
     try {
-      const [d, t] = await Promise.all([api('/admin/students/' + el.dataset.id), api('/undertaking')]);
+      const [d, t] = await Promise.all([api('/admin/students/' + el.dataset.id), api('/undertaking?student=' + el.dataset.id)]);
+      const course = adm.courses.find(c => c.id === (adm.batches.find(b => b.id === d.user.batch_id) || currentBatch()).course_id);
       const u = d.user, x = t.text;
       const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const logo = location.origin + '/logo.png';
@@ -488,7 +508,7 @@ p{margin:0 0 7px;text-align:justify}.cl{page-break-inside:avoid;padding-left:22p
       const head = `<div class="top"><img src="${logo}" alt="Neuronix Technology"><div class="co"><b>Neuronix Technology</b>Raghavendra Colony, Bagalkot Road<br>Bijapur 586101</div></div>`;
       w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Undertaking - ${e(u.name)}</title><style>${css}</style></head><body>
       <table class="pg"><thead><tr><td><div class="sp"></div></td></tr></thead><tfoot><tr><td><div class="in"><div class="ft">Neuronix Technology &middot; Undertaking by ${e(u.name)}${u.usn ? ' (' + e(u.usn) + ')' : ''} &middot; Digitally signed ${e(fmtDate(u.undertaking_at))}</div></div><div class="sp" style="height:8mm"></div></td></tr></tfoot>
-      <tbody><tr><td><div class="in">${head}<h1>${e(x.title)}</h1><div class="sub">17-day Python to AI/ML Internship and Training Workshop</div>
+      <tbody><tr><td><div class="in">${head}<h1>${e(x.title)}</h1><div class="sub">${e(course.duration)}-day ${e(course.name)} Internship and Training Workshop</div>
       <div class="to"><b>To,</b> The Chief Executive Officer, Neuronix Technology, Raghavendra Colony, Bagalkot Road, Bijapur 586101</div>
       <table class="det"><tr><th>Name</th><td>${e(u.name)}</td><th>USN</th><td>${e(u.usn) || '-'}</td></tr><tr><th>Email</th><td>${e(u.email)}</td><th>Branch</th><td>${e(u.branch) || '-'}</td></tr><tr><th>Mobile</th><td colspan="3">${e(u.mobile) || '-'}</td></tr></table>
       <p>${e(x.intro)}</p>${x.clauses.map((c, i) => `<p class="cl"><i>${i + 1}</i><b>${e(c[0])}.</b> ${e(c[1])}</p>`).join('')}
@@ -506,8 +526,8 @@ p{margin:0 0 7px;text-align:justify}.cl{page-break-inside:avoid;padding-left:22p
     const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
     const slips = lastCreds.map(c => `<section><h1>Neuronix Workshop Portal</h1><h2>Access Acknowledgment</h2>
       <p>Access to the workshop portal has been granted to the student below on ${e(date)}.</p>
-      <table><tr><th>Name</th><td>${e(c.name)}</td></tr><tr><th>USN</th><td>${e(c.usn) || '-'}</td></tr><tr><th>Login email</th><td>${e(c.email)}</td></tr><tr><th>Default password</th><td><b>${e(c.password)}</b></td></tr></table>
-      <p>You must change this password when you first log in. Do not share it with anyone.</p>
+      <table><tr><th>Name</th><td>${e(c.name)}</td></tr><tr><th>USN</th><td>${e(c.usn) || '-'}</td></tr><tr><th>Login email</th><td>${e(c.email)}</td></tr><tr><th>Temporary password</th><td><b>${e(c.password)}</b></td></tr></table>
+      <p>You must change this temporary password when you first log in. Do not share it with anyone.</p>
       <div class="sig"><span>Student signature</span><span>Admin signature</span></div></section>`).join('');
     w.document.write(`<!doctype html><title>Access acknowledgment</title><style>body{font-family:Arial,sans-serif;margin:0}section{padding:40px;page-break-after:always;max-width:640px;margin:auto}h1{margin:0;font-size:22px}h2{margin:4px 0 20px;font-weight:normal;color:#444}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #999;padding:8px 10px;text-align:left}th{width:35%;background:#f2f2f2}.sig{display:flex;justify-content:space-between;margin-top:60px}.sig span{border-top:1px solid #000;padding-top:4px;width:40%;text-align:center;font-size:13px}</style>${slips}`);
     w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
@@ -528,7 +548,7 @@ const forms = {
   async bulk(f) { try { const r = await api('/admin/students/bulk', 'POST', Object.fromEntries(new FormData(f))); lastCreds = r.created; if (r.errors.length) alert(r.errors.join('\n')); adminStudents(); } catch (e) { fail(e); } },
   async savefq(f) {
     const v = Object.fromEntries(new FormData(f)), id = fin.editing.id;
-    const body = { day: 18, text: v.text, marks: v.marks, answer: Number(v.answer), options: [v.o0, v.o1, v.o2, v.o3] };
+    const body = { day: FINAL, text: v.text, marks: v.marks, answer: Number(v.answer), options: [v.o0, v.o1, v.o2, v.o3] };
     try { await api(id ? '/admin/questions/' + id : '/admin/questions', id ? 'PUT' : 'POST', body); toast('Question saved'); adminFinal(); } catch (e) { fail(e); }
   },
   async saveq(f) {

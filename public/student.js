@@ -32,26 +32,41 @@ function availabilityCard(av, withLink = true) {
   <div class="row" style="margin-top:10px"><button class="sm ghost" data-act="asktrainer">Ask a trainer</button>${withLink ? '<a class="small" href="#/classes">Full timetable</a>' : ''}</div></div>`;
 }
 
+// the portal's rules, as the server applies them
+function rulesCard(fin) {
+  const rules = [
+    ['Daily streak', 'Do one activity every day: open a lesson, solve a coding or practice question, take a quiz, submit an assignment or ask Nex. <b>If you miss a day, your streak starts again from day 1.</b> Your best streak is still remembered.'],
+    ['No copy and paste', 'Type your code and answers yourself. Pasting is blocked, and your trainer can see how often it was tried.'],
+    ['Lessons', 'A new day opens when your trainer releases it.'],
+    ['Daily quiz', 'You can submit each quiz only once, so check your answers first.'],
+    ['Coding challenges', 'You can try again as often as you like. Your best score is kept.'],
+    ['Assignments and projects', 'Submit before the deadline. Late work is marked as late. You can update it until your trainer gives marks.'],
+    ['Final test', `One attempt only${fin && fin.minutes ? `, ${fin.minutes} minutes` : ''}. The timer keeps running if you leave the page.`],
+    ['Batch end date', 'After your batch ends you can view your work, but not submit anything new.'],
+  ];
+  return `<div class="card rules"><h3>Portal rules</h3><ol>${rules.map(([t, text]) => `<li><b>${t}:</b> ${text}</li>`).join('')}</ol></div>`;
+}
+
 // ------------------------------------------------------------------ home
 async function renderDashboard() {
   const [d, fin] = await Promise.all([api('/dashboard'), api('/final').catch(() => null)]);
   me.streak = d.streak.current; setFlame(); known.badges = new Set(d.badges.filter(b => b.earned).map(b => b.id));
   const m = d.me, lv = d.level, nc = d.nextClass, s = d.streak;
   const lvPct = lv.to ? Math.round(((lv.xp - lv.from) / (lv.to - lv.from)) * 100) : 100;
-  const tracks = ['Python', 'Full Stack', 'AI / ML'];
+  const tracks = [...new Set(d.days.map(x => x.track))];
   const mission = d.mission;
   const news = d.announcements.slice(0, 2);
   view().innerHTML = `<div class="hero fancy"><div><h1>${greeting()}, ${esc(me.name.split(' ')[0])}</h1>
     <div class="lvl"><span class="pill">Level ${lv.index} &middot; ${esc(lv.name)}</span><span class="small" style="color:#cfd8ee">${m.xp} XP${lv.nextName ? ` &middot; ${lv.to - lv.xp} XP to ${esc(lv.nextName)}` : ''}</span></div>
     <div style="max-width:330px;margin-top:10px">${pctBar(lvPct)}</div>
-    <div class="small" style="color:#cfd8ee;margin-top:8px">${esc(settings.workshop_name)} &middot; Day ${d.unlocked} of 17 open</div></div>
+    <div class="small" style="color:#cfd8ee;margin-top:8px">${esc(settings.workshop_name)} &middot; Day ${d.unlocked} of ${d.days.length} open</div></div>
     <div style="text-align:center">${flameSvg(s.current ? 'big' : 'big off')}<div style="font-size:32px;font-weight:800;line-height:1" data-count="${s.current}">0</div>
     <div class="small" style="color:#cfd8ee">day streak &middot; best ${s.longest}</div></div></div>
   ${fin && fin.startsAt && !fin.open && !fin.submitted ? `<div class="card news"><div class="eyebrow">${esc(fin.title)}</div><p>Scheduled for <b>${esc(new Date(fin.startsAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</b>. ${fin.count} questions, ${fin.minutes} minutes.</p><a class="btn ghost" href="#/final">See the countdown</a></div>` : ''}
   ${fin && (fin.open || fin.submitted) ? `<div class="card news"><div class="eyebrow">Final test</div>${fin.submitted ? `<p>You scored <b>${fin.score}/${fin.max}</b> in the final test.</p><a class="btn ghost" href="#/final">Review answers</a>` : `<p><b>The final test is open.</b> ${fin.count} questions, ${fin.minutes} minutes, one attempt.</p><a class="btn" href="#/final">${fin.started ? 'Continue the test' : 'Start the test'}</a>`}</div>` : ''}
   ${news.map(a => `<div class="card news"><div class="eyebrow">Announcement &middot; ${esc(fmtDate(a.created_at))}</div><p>${esc(a.text)}</p></div>`).join('')}
   <div class="split"><div class="card" style="padding:0;margin:0"><div id="journey"><canvas></canvas>
-    <div class="cap"><b>Your 17-day journey</b>Drag to spin &middot; click a day to open it</div>
+    <div class="cap"><b>Your ${d.days.length}-day journey</b>Drag to spin &middot; click a day to open it</div>
     <div class="legend"><span><i style="background:#ff741f"></i>Done</span><span><i style="background:#6fc3ff"></i>Open</span><span><i style="background:#3a4f78"></i>Locked</span></div></div></div>
   <div class="side"><div class="card mission"><div class="eyebrow">Today's mission</div><div class="big">${esc(mission.text)}</div>
     <div class="small">${s.todayDone ? 'Today is counted in your streak. Nice!' : s.current ? `Do this today to keep your ${s.current}-day streak alive` : 'Do this today to start your streak'}</div>
@@ -64,13 +79,13 @@ async function renderDashboard() {
   <div class="kpi"><b data-count="${m.rank}" data-prefix="#">#0</b><span>Rank of ${d.students}</span></div>
   <div class="kpi"><b data-count="${d.pendingCount}">0</b><span>Assignments to submit</span></div>
   <div class="kpi"><b data-count="${m.coding + m.quiz}">0</b><span>Coding and quiz marks</span></div></div>
-  <div class="grid g2" style="margin-bottom:18px"><div class="card" style="margin:0"><h3>Your learning streak</h3>
-    <div class="cal">${s.last14.map((x, i) => `<i class="${x.on ? 'on' : ''} ${i === 13 ? 'today' : ''}" title="${x.date}"></i>`).join('')}</div>
-    <div class="small muted">Last 14 days. Solve a challenge, take a quiz, submit an assignment or ask Nex a question to keep the flame alive. Active ${s.activeDays} day${s.activeDays === 1 ? '' : 's'} so far.</div></div>
-    <div class="card" style="margin:0"><h3>To do</h3>${d.pendingAssignments.length ? d.pendingAssignments.map(a => `<div class="row" style="justify-content:space-between;margin:6px 0"><span>${esc(a.title)}</span><span class="deadline">${a.due_date ? 'due ' + esc(shortDate(a.due_date)) : 'no deadline'}</span></div>`).join('') + '<a href="#/assignments">Open assignments</a>' : '<p class="muted">You have submitted everything that is open. Great work!</p>'}</div></div>
+  ${rulesCard(fin)}
+  <div class="card"><h3>Your streak map</h3>${streakMap(d.streak_map)}
+    <div class="small muted">Solve a challenge or practice question, take a quiz, submit an assignment or ask Nex a question to keep the flame alive. Active ${s.activeDays} day${s.activeDays === 1 ? '' : 's'} so far.</div></div>
+    <div class="card"><h3>To do</h3>${d.pendingAssignments.length ? d.pendingAssignments.map(a => `<div class="row" style="justify-content:space-between;margin:6px 0"><span>${esc(a.title)}</span><span class="deadline">${a.due_date ? 'due ' + esc(shortDate(a.due_date)) : 'no deadline'}</span></div>`).join('') + '<a href="#/assignments">Open assignments</a>' : '<p class="muted">You have submitted everything that is open. Great work!</p>'}</div>
   <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Badges</h3><span class="muted small">${d.badges.filter(b => b.earned).length} of ${d.badges.length} earned</span></div>
     <div class="badges" style="margin-top:12px">${d.badges.map(b => `<div class="badge ${b.earned ? 'on' : ''}" title="${esc(b.desc)}"><div class="m">${esc(b.code)}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join('')}</div></div>
-  ${tracks.map(t => `<div class="track"><span style="background:${trackColor(t)}"></span><h2 style="margin:0">${t}</h2></div>
+  ${tracks.map(t => `<div class="track"><span style="background:${trackColor(t)}"></span><h2 style="margin:0">${esc(t)}</h2></div>
   <div class="grid g3">${d.days.filter(x => x.track === t).map(x => `<a class="day ${x.open ? '' : 'locked'}" href="#/day/${x.day}">
     <div class="n">Day ${x.day}${x.class_date ? ' &middot; ' + esc(shortDate(x.class_date)) : ''}</div><h3>${esc(x.title)}</h3><div class="small muted">${esc(x.summary)}</div>
     <div style="margin-top:8px">${!x.open ? '<span class="chip">Locked</span>' : `${x.done ? '<span class="chip ok">Done</span> ' : ''}${x.challenges ? `<span class="chip ${x.solved === x.challenges ? 'ok' : ''}">Coding ${x.solved}/${x.challenges}</span> ` : ''}${x.questions ? (x.quiz ? `<span class="chip ok">Quiz ${x.quiz.score}/${x.quiz.max}</span>` : '<span class="chip warn">Quiz to take</span>') : ''}`}</div></a>`).join('')}</div>`).join('')}`;
@@ -179,7 +194,7 @@ function msgHtml(m, i) {
 }
 function drawChat(typing) {
   const box = $('#nex-msgs'); if (!box) return;
-  const welcome = `<div class="msg bot"><span class="who">Nex</span>Hi ${esc(me.name.split(' ')[0])}! I'm Nex, your study buddy. Ask me about Python, web development, databases or AI/ML, paste an error, or ask about class timings, deadlines and your streak.</div>`;
+  const welcome = `<div class="msg bot"><span class="who">Nex</span>Hi ${esc(me.name.split(' ')[0])}! I'm Nex, your study buddy. Ask me about ${esc(me.batch.course)}, paste an error, or ask about class timings, deadlines and your streak.</div>`;
   box.innerHTML = welcome + chat.msgs.map(msgHtml).join('') + (typing ? '<div class="msg bot typing"><span></span><span></span><span></span></div>' : '');
   box.scrollTop = box.scrollHeight;
 }

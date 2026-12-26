@@ -1,0 +1,3336 @@
+=== DAY 1 ===
+TITLE: Introduction to Java, JDK and JVM
+MODULE: Basics
+SUMMARY: What Java is, how a program runs, and setting up the tools.
+LESSON:
+Java is a general purpose, object oriented language used for web backends, Android apps and enterprise software.
+
+- JDK: the tools you need to write and compile Java (includes the compiler javac)
+- JRE: what is needed to run a Java program
+- JVM: the virtual machine that runs the compiled bytecode
+
+You write code in a .java file. javac turns it into bytecode in a .class file. The JVM runs the bytecode, so the same program works on Windows, Linux and Mac.
+
+Install a JDK (version 17 or later), then check it in the terminal.
+CODE
+javac -version
+java -version
+ENDCODE
+You can use VS Code or IntelliJ IDEA Community Edition as your editor.
+QUIZ:
+Q: Which tool compiles Java source code?
+A) java
+B) javac
+C) jvm
+D) jar
+ANSWER: B
+Q: What does the JVM run?
+A) Source code
+B) Machine code only
+C) Bytecode
+D) HTML
+ANSWER: C
+Q: Which file does the compiler produce?
+A) .class
+B) .java
+C) .exe
+D) .txt
+ANSWER: A
+Q: Which contains the compiler?
+A) JRE
+B) JVM
+C) Browser
+D) JDK
+ANSWER: D
+Q: Why is Java called platform independent?
+A) It needs no compiler
+B) Bytecode runs on any system with a JVM
+C) It only runs in browsers
+D) It has no syntax rules
+ANSWER: B
+
+=== DAY 2 ===
+TITLE: Your first Java program
+MODULE: Basics
+SUMMARY: Class, main method, printing and comments.
+LESSON:
+Every Java program has at least one class. The program starts at the main method.
+CODE
+public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+        System.out.print("No new line. ");
+        System.out.print("Same line.");
+    }
+}
+ENDCODE
+- The file name must match the public class name: Hello.java
+- Statements end with a semicolon
+- Java is case sensitive: String and string are different
+- println moves to a new line, print does not
+
+Comments are notes that the compiler ignores.
+CODE
+// one line comment
+/* comment over
+   many lines */
+ENDCODE
+Compile with javac Hello.java and run with java Hello.
+QUIZ:
+Q: Where does a Java program start?
+A) The first line of the file
+B) The constructor
+C) The main method
+D) Any method
+ANSWER: C
+Q: A public class named Test must be saved in
+A) Test.java
+B) test.class
+C) main.java
+D) Test.txt
+ANSWER: A
+Q: Which prints and then moves to a new line?
+A) System.out.print
+B) System.out.println
+C) System.in.read
+D) print.line
+ANSWER: B
+Q: Which is a single line comment?
+A) <!-- note -->
+B) # note
+C) -- note
+D) // note
+ANSWER: D
+Q: What ends most Java statements?
+A) A colon
+B) A comma
+C) A semicolon
+D) A full stop
+ANSWER: C
+
+=== DAY 3 ===
+TITLE: Variables and data types
+MODULE: Basics
+SUMMARY: The eight primitive types and String.
+LESSON:
+A variable is a named place to store a value. Java is statically typed, so you declare the type.
+CODE
+int age = 20;
+double price = 99.5;
+char grade = 'A';
+boolean passed = true;
+long population = 1400000000L;
+float temp = 36.6f;
+String name = "Asha";
+final double PI = 3.14159;
+ENDCODE
+Primitive types: byte, short, int, long, float, double, char, boolean. String is a class, not a primitive.
+
+- int is the usual choice for whole numbers, double for decimals
+- char uses single quotes, String uses double quotes
+- final makes a constant that cannot change
+- Local variables must be given a value before use
+QUIZ:
+Q: Which is not a primitive type?
+A) int
+B) boolean
+C) String
+D) char
+ANSWER: C
+Q: How do you write a char value?
+A) 'x'
+B) "x"
+C) x
+D) `x`
+ANSWER: A
+Q: Which keyword makes a constant?
+A) const
+B) static
+C) fixed
+D) final
+ANSWER: D
+Q: Which suffix marks a long literal?
+A) f
+B) L
+C) d
+D) b
+ANSWER: B
+Q: What is the size of an int?
+A) 8 bits
+B) 16 bits
+C) 32 bits
+D) 64 bits
+ANSWER: C
+ASSIGNMENT: Write a program that stores your name, age, percentage and branch in variables of suitable types and prints them.
+
+=== DAY 4 ===
+TITLE: Operators and expressions
+MODULE: Basics
+SUMMARY: Arithmetic, comparison, logical and assignment operators.
+LESSON:
+CODE
+int a = 17, b = 5;
+System.out.println(a + b);   // 22
+System.out.println(a / b);   // 3  (integer division)
+System.out.println(a % b);   // 2  (remainder)
+System.out.println(a > b && b > 10); // false
+a += 3;                      // a is now 20
+int x = 5;
+int y = x++;                 // y is 5, x is 6
+int z = ++x;                 // x is 7, z is 7
+String msg = (a > 10) ? "big" : "small";
+ENDCODE
+- Dividing two ints drops the decimal part
+- && needs both sides true, || needs one, ! reverses
+- && and || stop early when the answer is already known
+- Multiplication and division happen before addition and subtraction
+QUIZ:
+Q: What is 7 / 2 with int values?
+A) 3.5
+B) 4
+C) 2
+D) 3
+ANSWER: D
+Q: What is 10 % 3?
+A) 1
+B) 3
+C) 0
+D) 7
+ANSWER: A
+Q: int x = 4; int y = x++; What is y?
+A) 5
+B) 4
+C) 3
+D) 0
+ANSWER: B
+Q: Which operator means logical AND?
+A) &
+B) and
+C) &&
+D) ||
+ANSWER: C
+Q: What is 2 + 3 * 4?
+A) 14
+B) 20
+C) 24
+D) 9
+ANSWER: A
+
+=== DAY 5 ===
+TITLE: Type conversion and casting
+MODULE: Basics
+SUMMARY: Widening, narrowing and converting text to numbers.
+LESSON:
+Widening happens automatically when the target type can hold every value. Narrowing needs an explicit cast and may lose data.
+CODE
+int i = 10;
+double d = i;              // widening: 10.0
+double price = 9.99;
+int whole = (int) price;   // narrowing: 9
+int n = Integer.parseInt("42");
+double r = Double.parseDouble("3.5");
+String s = String.valueOf(100);
+System.out.println('A' + 1);          // 66
+System.out.println((char) ('A' + 1)); // B
+System.out.println((double) 7 / 2);   // 3.5
+ENDCODE
+- Casting to int cuts the decimals, it does not round
+- Use Math.round to round
+- parseInt fails with an error if the text is not a number
+QUIZ:
+Q: What is (int) 8.9?
+A) 9
+B) 8.9
+C) 8
+D) Error
+ANSWER: C
+Q: Which conversion is automatic?
+A) int to double
+B) double to int
+C) long to int
+D) String to int
+ANSWER: A
+Q: Which turns "25" into an int?
+A) (int) "25"
+B) Integer.parseInt("25")
+C) String.valueOf("25")
+D) "25".toInt()
+ANSWER: B
+Q: What does (double) 5 / 2 give?
+A) 2
+B) 2.0
+C) 3
+D) 2.5
+ANSWER: D
+Q: What type is the result of 'a' + 1?
+A) char
+B) String
+C) int
+D) boolean
+ANSWER: C
+
+=== DAY 6 ===
+TITLE: Reading input with Scanner
+MODULE: Basics
+SUMMARY: Take values from the user and calculate with them.
+LESSON:
+The Scanner class reads what the user types.
+CODE
+import java.util.Scanner;
+
+public class Area {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Name: ");
+        String name = sc.nextLine();
+        System.out.print("Radius: ");
+        double r = sc.nextDouble();
+        System.out.printf("%s, area is %.2f%n", name, Math.PI * r * r);
+    }
+}
+ENDCODE
+- nextInt, nextDouble, next (one word), nextLine (whole line)
+- After nextInt, call nextLine once to clear the rest of the line
+- printf formats output: %d integer, %.2f two decimals, %s text, %n new line
+QUIZ:
+Q: Which import is needed for Scanner?
+A) java.io.Scanner
+B) java.util.Scanner
+C) java.lang.Input
+D) java.scan.Scanner
+ANSWER: B
+Q: Which reads a whole line?
+A) next()
+B) readLine()
+C) line()
+D) nextLine()
+ANSWER: D
+Q: Which format prints two decimal places?
+A) %.2f
+B) %2d
+C) %s2
+D) %f2
+ANSWER: A
+Q: What does System.in represent?
+A) The screen
+B) A file
+C) Keyboard input
+D) The network
+ANSWER: C
+Q: Which reads an integer?
+A) nextInteger()
+B) nextInt()
+C) getInt()
+D) readInt()
+ANSWER: B
+ASSIGNMENT: Write a program that reads principal, rate and time and prints the simple interest with two decimals.
+
+=== DAY 7 ===
+TITLE: if, else if and else
+MODULE: Control flow
+SUMMARY: Make decisions in code.
+LESSON:
+CODE
+int marks = 72;
+if (marks >= 75) {
+    System.out.println("Distinction");
+} else if (marks >= 60) {
+    System.out.println("First class");
+} else if (marks >= 35) {
+    System.out.println("Pass");
+} else {
+    System.out.println("Fail");
+}
+ENDCODE
+- The condition must be a boolean
+- Only the first true branch runs
+- Use braces even for one line, to avoid mistakes
+- Use == to compare numbers and equals() to compare Strings
+
+A leap year check:
+CODE
+boolean leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+ENDCODE
+QUIZ:
+Q: What type must an if condition be?
+A) int
+B) boolean
+C) String
+D) any
+ANSWER: B
+Q: How should two Strings be compared for the same text?
+A) a == b
+B) a = b
+C) a.equals(b)
+D) a.same(b)
+ANSWER: C
+Q: In an if / else if chain, how many branches run?
+A) At most one
+B) All true ones
+C) Always two
+D) None
+ANSWER: A
+Q: Is 1900 a leap year?
+A) Yes
+B) Only in Java
+C) Depends on month
+D) No
+ANSWER: D
+Q: Which means "not equal"?
+A) <>
+B) =!
+C) !=
+D) ~=
+ANSWER: C
+
+=== DAY 8 ===
+TITLE: switch statements and expressions
+MODULE: Control flow
+SUMMARY: Choose between many fixed values.
+LESSON:
+CODE
+int day = 3;
+switch (day) {
+    case 1:
+        System.out.println("Mon");
+        break;
+    case 3:
+        System.out.println("Wed");
+        break;
+    default:
+        System.out.println("Other");
+}
+ENDCODE
+Without break, execution falls through into the next case.
+
+Java 14 and later also has the arrow form, which needs no break and can return a value.
+CODE
+String type = switch (day) {
+    case 6, 7 -> "Weekend";
+    case 1, 2, 3, 4, 5 -> "Weekday";
+    default -> "Invalid";
+};
+ENDCODE
+switch works with int, char, String and enum values.
+QUIZ:
+Q: What stops fall through in the classic switch?
+A) stop
+B) break
+C) exit
+D) end
+ANSWER: B
+Q: Which label runs when nothing matches?
+A) else
+B) other
+C) default
+D) finally
+ANSWER: C
+Q: Which type cannot be used in a classic switch?
+A) double
+B) int
+C) String
+D) char
+ANSWER: A
+Q: Does the arrow form need break?
+A) Always
+B) Only for Strings
+C) Only for default
+D) No
+ANSWER: D
+Q: What happens without break?
+A) Compile error
+B) The program ends
+C) The next case also runs
+D) The switch restarts
+ANSWER: C
+
+=== DAY 9 ===
+TITLE: for loops
+MODULE: Control flow
+SUMMARY: Repeat work a known number of times.
+LESSON:
+CODE
+for (int i = 1; i <= 5; i++) {
+    System.out.println(i);
+}
+int sum = 0;
+for (int i = 1; i <= 100; i++) {
+    sum += i;
+}
+System.out.println(sum); // 5050
+ENDCODE
+A for loop has three parts: start, condition and update.
+
+- The start runs once
+- The condition is checked before every round
+- The update runs after every round
+- A variable declared in the loop exists only inside it
+
+Multiplication table:
+CODE
+for (int i = 1; i <= 10; i++) {
+    System.out.println("7 x " + i + " = " + 7 * i);
+}
+ENDCODE
+QUIZ:
+Q: How many times does for (int i = 0; i < 5; i++) run?
+A) 4
+B) 6
+C) 0
+D) 5
+ANSWER: D
+Q: Which part runs only once?
+A) The start
+B) The condition
+C) The update
+D) The body
+ANSWER: A
+Q: When is the condition checked?
+A) After the loop ends
+B) Before every round
+C) Only once
+D) Never
+ANSWER: B
+Q: What is the sum of 1 to 4 computed by a loop?
+A) 4
+B) 24
+C) 10
+D) 15
+ANSWER: C
+Q: What does i++ do?
+A) Doubles i
+B) Adds 1 to i
+C) Subtracts 1
+D) Resets i
+ANSWER: B
+ASSIGNMENT: Print the multiplication table of a number entered by the user, and the sum of all even numbers up to that number.
+
+=== DAY 10 ===
+TITLE: while and do-while loops
+MODULE: Control flow
+SUMMARY: Repeat until a condition changes.
+LESSON:
+Use while when you do not know the number of rounds in advance.
+CODE
+int n = 4729, total = 0;
+while (n > 0) {
+    total += n % 10;  // take the last digit
+    n /= 10;          // remove it
+}
+System.out.println(total); // 22
+ENDCODE
+do-while runs the body first and checks afterwards, so it runs at least once. It is handy for menus.
+CODE
+int choice;
+do {
+    System.out.println("1. Play  0. Exit");
+    choice = sc.nextInt();
+} while (choice != 0);
+ENDCODE
+Make sure something in the loop moves towards ending it, or it runs forever.
+QUIZ:
+Q: Which loop always runs at least once?
+A) for
+B) while
+C) do-while
+D) for-each
+ANSWER: C
+Q: What is 4729 % 10?
+A) 9
+B) 4
+C) 472
+D) 2
+ANSWER: A
+Q: What is 4729 / 10 with ints?
+A) 472.9
+B) 472
+C) 473
+D) 9
+ANSWER: B
+Q: A loop whose condition never becomes false is called
+A) A nested loop
+B) A closed loop
+C) A lazy loop
+D) An infinite loop
+ANSWER: D
+Q: What ends a do-while statement?
+A) A brace only
+B) The word end
+C) A semicolon after the condition
+D) A colon
+ANSWER: C
+
+=== DAY 11 ===
+TITLE: break, continue and nested loops
+MODULE: Control flow
+SUMMARY: Control loops and put one inside another.
+LESSON:
+- break leaves the loop at once
+- continue skips to the next round
+CODE
+for (int i = 1; i <= 10; i++) {
+    if (i == 3) continue;
+    if (i == 7) break;
+    System.out.print(i + " "); // 1 2 4 5 6
+}
+ENDCODE
+In nested loops the inner loop finishes completely for each round of the outer loop.
+CODE
+for (int row = 1; row <= 4; row++) {
+    for (int col = 1; col <= row; col++) {
+        System.out.print("*");
+    }
+    System.out.println();
+}
+ENDCODE
+break inside the inner loop leaves only the inner loop.
+QUIZ:
+Q: Which skips the rest of the current round?
+A) break
+B) continue
+C) return
+D) skip
+ANSWER: B
+Q: Outer loop runs 3 times, inner 4 times. Total inner runs?
+A) 7
+B) 3
+C) 4
+D) 12
+ANSWER: D
+Q: break in an inner loop leaves
+A) Only the inner loop
+B) Both loops
+C) The method
+D) The program
+ANSWER: A
+Q: Which keyword leaves a loop immediately?
+A) stop
+B) continue
+C) break
+D) quit
+ANSWER: C
+Q: In the star triangle above, how many stars are in row 3?
+A) 1
+B) 3
+C) 4
+D) 6
+ANSWER: B
+
+=== DAY 12 ===
+TITLE: Practice: patterns and number problems
+MODULE: Control flow
+SUMMARY: Use conditions and loops to solve classic problems.
+LESSON:
+Solve problems in steps: read the input, work out the rule, write the loop, test with small values.
+
+Prime check:
+CODE
+boolean prime = n > 1;
+for (int i = 2; i * i <= n; i++) {
+    if (n % i == 0) {
+        prime = false;
+        break;
+    }
+}
+ENDCODE
+Reverse a number:
+CODE
+int rev = 0;
+while (n > 0) {
+    rev = rev * 10 + n % 10;
+    n /= 10;
+}
+ENDCODE
+A number is a palindrome when it equals its reverse. Keep a copy of the original before the loop changes it.
+
+Practise: factorial, Fibonacci series, Armstrong numbers and a number pyramid.
+QUIZ:
+Q: Which number is prime?
+A) 1
+B) 9
+C) 11
+D) 15
+ANSWER: C
+Q: What is factorial of 5?
+A) 120
+B) 25
+C) 60
+D) 720
+ANSWER: A
+Q: Next Fibonacci number after 0 1 1 2 3 5?
+A) 6
+B) 8
+C) 7
+D) 10
+ANSWER: B
+Q: Which is a palindrome?
+A) 123
+B) 100
+C) 112
+D) 121
+ANSWER: D
+Q: Why loop only while i * i <= n for primes?
+A) To avoid negatives
+B) Because Java requires it
+C) A larger factor always has a smaller partner
+D) To count factors twice
+ANSWER: C
+ASSIGNMENT: Write programs that print all primes between 1 and 100 and check whether a given number is an Armstrong number.
+
+=== DAY 13 ===
+TITLE: Arrays
+MODULE: Arrays and strings
+SUMMARY: Store many values of one type.
+LESSON:
+An array holds a fixed number of values of the same type. Indexes start at 0.
+CODE
+int[] marks = new int[5];       // five zeros
+int[] nums = {10, 20, 30};
+System.out.println(nums[0]);     // 10
+System.out.println(nums.length); // 3
+for (int i = 0; i < nums.length; i++) {
+    System.out.println(nums[i]);
+}
+for (int v : nums) {             // for-each
+    System.out.println(v);
+}
+ENDCODE
+- The last index is length - 1
+- Going outside the range throws ArrayIndexOutOfBoundsException
+- The size cannot change after creation
+QUIZ:
+Q: What is the first index of an array?
+A) 0
+B) 1
+C) -1
+D) Any
+ANSWER: A
+Q: How do you get the size of array a?
+A) a.size()
+B) a.length()
+C) a.length
+D) size(a)
+ANSWER: C
+Q: Default value in a new int array?
+A) null
+B) 0
+C) 1
+D) Random
+ANSWER: B
+Q: int[] a = new int[4]; a[4] = 1; what happens?
+A) Works
+B) Array grows
+C) Compile error
+D) Exception at run time
+ANSWER: D
+Q: Can an array change size?
+A) Yes, with add
+B) Yes, automatically
+C) No
+D) Only int arrays
+ANSWER: C
+
+=== DAY 14 ===
+TITLE: Array algorithms: search and sort
+MODULE: Arrays and strings
+SUMMARY: Find, sum and order values.
+LESSON:
+Largest value:
+CODE
+int max = a[0];
+for (int v : a) if (v > max) max = v;
+ENDCODE
+Linear search checks every element. Binary search halves the range each time but needs a sorted array.
+
+Bubble sort swaps neighbours that are in the wrong order.
+CODE
+for (int i = 0; i < a.length - 1; i++)
+    for (int j = 0; j < a.length - 1 - i; j++)
+        if (a[j] > a[j + 1]) {
+            int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+        }
+ENDCODE
+The library does it for you:
+CODE
+import java.util.Arrays;
+Arrays.sort(a);
+System.out.println(Arrays.toString(a));
+int pos = Arrays.binarySearch(a, 30);
+ENDCODE
+QUIZ:
+Q: Binary search needs the array to be
+A) Sorted
+B) Of even length
+C) Positive
+D) Small
+ANSWER: A
+Q: Which sorts an array?
+A) a.sort()
+B) Sort.array(a)
+C) Arrays.sort(a)
+D) a.order()
+ANSWER: C
+Q: Linear search in n items checks at worst
+A) 1 item
+B) n items
+C) n/2 items
+D) log n items
+ANSWER: B
+Q: Which prints array contents readably?
+A) System.out.println(a)
+B) a.print()
+C) Arrays.print(a)
+D) Arrays.toString(a)
+ANSWER: D
+Q: Why start max at a[0] and not 0?
+A) It is faster
+B) 0 is illegal
+C) All values may be negative
+D) Java requires it
+ANSWER: C
+
+=== DAY 15 ===
+TITLE: Two dimensional arrays
+MODULE: Arrays and strings
+SUMMARY: Tables, matrices and nested loops.
+LESSON:
+A 2D array is an array of arrays, useful for tables.
+CODE
+int[][] m = {
+    {1, 2, 3},
+    {4, 5, 6}
+};
+System.out.println(m.length);    // 2 rows
+System.out.println(m[0].length); // 3 columns
+System.out.println(m[1][2]);     // 6
+for (int r = 0; r < m.length; r++) {
+    for (int c = 0; c < m[r].length; c++) {
+        System.out.print(m[r][c] + " ");
+    }
+    System.out.println();
+}
+ENDCODE
+Matrix addition adds the values at the same position. The transpose swaps rows and columns: t[c][r] = m[r][c].
+QUIZ:
+Q: In m[1][2], what is 1?
+A) The column
+B) The row index
+C) The size
+D) The value
+ANSWER: B
+Q: For new int[3][4], how many elements?
+A) 7
+B) 3
+C) 4
+D) 12
+ANSWER: D
+Q: What gives the number of rows?
+A) m.length
+B) m[0].length
+C) m.rows
+D) m.size()
+ANSWER: A
+Q: The transpose of a 2x3 matrix is
+A) 2x3
+B) 3x3
+C) 3x2
+D) 2x2
+ANSWER: C
+Q: Can rows have different lengths in Java?
+A) No
+B) Yes
+C) Only for chars
+D) Only two rows
+ANSWER: B
+ASSIGNMENT: Read marks of 5 students in 3 subjects into a 2D array and print each student's total and the topper.
+
+=== DAY 16 ===
+TITLE: Strings
+MODULE: Arrays and strings
+SUMMARY: Text in Java and why Strings cannot change.
+LESSON:
+CODE
+String s = "Neuronix";
+System.out.println(s.length());      // 8
+System.out.println(s.charAt(0));     // N
+System.out.println(s.substring(0, 5)); // Neuro
+System.out.println(s.indexOf('o'));  // 4
+System.out.println(s.toUpperCase());
+ENDCODE
+Strings are immutable: methods return a new String and leave the original as it was.
+CODE
+String a = "java";
+a.toUpperCase();      // result is lost
+a = a.toUpperCase();  // keeps it
+ENDCODE
+== compares whether two variables point to the same object. equals compares the text. equalsIgnoreCase ignores capital letters.
+QUIZ:
+Q: What is "Hello".length()?
+A) 4
+B) 6
+C) 5
+D) 0
+ANSWER: C
+Q: "Java".charAt(1) returns
+A) a
+B) J
+C) v
+D) Error
+ANSWER: A
+Q: "Hello".substring(1, 4) is
+A) Hell
+B) ell
+C) ello
+D) llo
+ANSWER: B
+Q: Strings in Java are
+A) Mutable
+B) Primitive
+C) Arrays of int
+D) Immutable
+ANSWER: D
+Q: Which compares text content?
+A) ==
+B) =
+C) equals
+D) match only
+ANSWER: C
+
+=== DAY 17 ===
+TITLE: String methods and StringBuilder
+MODULE: Arrays and strings
+SUMMARY: Split, join and build text efficiently.
+LESSON:
+CODE
+String line = "  red,green,blue ";
+String[] parts = line.trim().split(",");
+System.out.println(String.join("-", parts)); // red-green-blue
+System.out.println(line.contains("green"));  // true
+System.out.println(line.replace("red", "pink"));
+ENDCODE
+Adding Strings in a long loop creates many objects. StringBuilder changes one object instead.
+CODE
+StringBuilder sb = new StringBuilder();
+for (int i = 1; i <= 5; i++) sb.append(i);
+System.out.println(sb.toString());           // 12345
+System.out.println(sb.reverse().toString()); // 54321
+ENDCODE
+A word is a palindrome if it equals its reverse.
+QUIZ:
+Q: Which splits a String at commas?
+A) cut(",")
+B) split(",")
+C) slice(",")
+D) part(",")
+ANSWER: B
+Q: What does trim() remove?
+A) All spaces
+B) Commas
+C) Vowels
+D) Spaces at both ends
+ANSWER: D
+Q: Which class is best for building text in a loop?
+A) StringBuilder
+B) String
+C) Scanner
+D) Math
+ANSWER: A
+Q: Which method adds to a StringBuilder?
+A) add
+B) push
+C) append
+D) concatAll
+ANSWER: C
+Q: new StringBuilder("abc").reverse() gives
+A) abc
+B) cab
+C) cba
+D) bac
+ANSWER: C
+
+=== DAY 18 ===
+TITLE: Methods
+MODULE: Methods
+SUMMARY: Split a program into named, reusable parts.
+LESSON:
+A method has a return type, a name, parameters and a body.
+CODE
+public class Calc {
+    static int add(int a, int b) {
+        return a + b;
+    }
+    static void greet(String name) {
+        System.out.println("Hi " + name);
+    }
+    public static void main(String[] args) {
+        greet("Ravi");
+        System.out.println(add(3, 4)); // 7
+    }
+}
+ENDCODE
+- void means the method returns nothing
+- return sends a value back and ends the method
+- Variables inside a method are local to it
+- Give one method one job
+QUIZ:
+Q: Which return type means nothing is returned?
+A) null
+B) empty
+C) void
+D) none
+ANSWER: C
+Q: What does return do?
+A) Ends the method and may give a value
+B) Restarts the method
+C) Prints a value
+D) Ends the program
+ANSWER: A
+Q: Values passed in a method call are called
+A) Fields
+B) Arguments
+C) Classes
+D) Imports
+ANSWER: B
+Q: Where can a local variable be used?
+A) Anywhere
+B) In any class
+C) Only in main
+D) Only inside its block
+ANSWER: D
+Q: static methods can be called from main
+A) Only with new
+B) Never
+C) Directly in the same class
+D) Only once
+ANSWER: C
+ASSIGNMENT: Write methods isPrime, factorial and reverse, and call them from a menu in main.
+
+=== DAY 19 ===
+TITLE: Overloading and parameter passing
+MODULE: Methods
+SUMMARY: Same name with different parameters, and pass by value.
+LESSON:
+Overloading means several methods with one name but different parameter lists.
+CODE
+static int area(int side) { return side * side; }
+static int area(int l, int w) { return l * w; }
+static double area(double r) { return Math.PI * r * r; }
+ENDCODE
+A different return type alone is not enough.
+
+Java always passes by value. For a primitive the method gets a copy. For an object or array it gets a copy of the reference, so it can change the contents.
+CODE
+static void change(int x, int[] arr) {
+    x = 99;       // caller unaffected
+    arr[0] = 99;  // caller sees this
+}
+ENDCODE
+QUIZ:
+Q: Overloaded methods must differ in
+A) Return type only
+B) Parameter list
+C) Name
+D) Comments
+ANSWER: B
+Q: Java passes arguments
+A) By reference only
+B) By name
+C) By value
+D) By pointer
+ANSWER: C
+Q: A method sets its int parameter to 0. The caller's variable
+A) Is unchanged
+B) Becomes 0
+C) Is deleted
+D) Becomes null
+ANSWER: A
+Q: A method changes arr[0]. The caller
+A) Sees no change
+B) Gets an error
+C) Gets a new array
+D) Sees the change
+ANSWER: D
+Q: area(5, 3) with the methods above returns
+A) 25
+B) 15
+C) 8
+D) 78.5
+ANSWER: B
+
+=== DAY 20 ===
+TITLE: Recursion
+MODULE: Methods
+SUMMARY: A method that calls itself.
+LESSON:
+A recursive method needs a base case that stops it and a step that moves towards the base case.
+CODE
+static long fact(int n) {
+    if (n <= 1) return 1;       // base case
+    return n * fact(n - 1);     // smaller problem
+}
+static int fib(int n) {
+    if (n < 2) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+ENDCODE
+fact(4) becomes 4 * 3 * 2 * 1 = 24.
+
+Each call takes space on the call stack. Without a base case you get StackOverflowError. Loops are often faster, but recursion fits trees and divide and conquer problems well.
+QUIZ:
+Q: What stops recursion?
+A) A loop
+B) The base case
+C) break
+D) final
+ANSWER: B
+Q: What is fact(3) above?
+A) 3
+B) 9
+C) 24
+D) 6
+ANSWER: D
+Q: Missing base case usually causes
+A) StackOverflowError
+B) NullPointerException
+C) Compile error
+D) Nothing
+ANSWER: A
+Q: What is fib(6) above?
+A) 5
+B) 13
+C) 8
+D) 6
+ANSWER: C
+Q: Recursion means
+A) A method calls main
+B) A method calls itself
+C) Two loops
+D) A class extends itself
+ANSWER: B
+
+=== DAY 21 ===
+TITLE: Mini project: menu driven calculator
+MODULE: Methods
+SUMMARY: Combine input, loops, switch, arrays and methods.
+LESSON:
+Build a calculator that runs until the user chooses exit.
+
+- Show a menu: add, subtract, multiply, divide, history, exit
+- Read the choice with Scanner and use a switch
+- Write one method for each operation
+- Keep the last 10 results in an array
+- Handle division by zero with an if
+
+Plan first: write the menu loop with empty cases, test it, then fill one case at a time.
+CODE
+do {
+    showMenu();
+    choice = sc.nextInt();
+    switch (choice) {
+        case 1 -> result = add(read(sc), read(sc));
+        case 0 -> System.out.println("Bye");
+        default -> System.out.println("Try again");
+    }
+} while (choice != 0);
+ENDCODE
+QUIZ:
+Q: Which loop suits a menu shown at least once?
+A) for
+B) do-while
+C) for-each
+D) none
+ANSWER: B
+Q: Which statement suits choosing by menu number?
+A) switch
+B) import
+C) return
+D) class
+ANSWER: A
+Q: Integer division by zero in Java causes
+A) Infinity
+B) Zero
+C) ArithmeticException
+D) Compile error
+ANSWER: C
+Q: A good way to build a program is
+A) Write everything, then test
+B) Avoid methods
+C) Use one very long main
+D) Build and test in small steps
+ANSWER: D
+Q: An array of 10 results has last index
+A) 10
+B) 11
+C) 8
+D) 9
+ANSWER: D
+ASSIGNMENT: Submit the menu driven calculator with history. Share the code on GitHub or paste it with sample output.
+
+=== DAY 22 ===
+TITLE: Classes and objects
+MODULE: OOP
+SUMMARY: The blueprint and the things made from it.
+LESSON:
+A class describes data (fields) and behaviour (methods). An object is one instance of a class.
+CODE
+class Student {
+    String name;
+    int marks;
+    void show() {
+        System.out.println(name + " " + marks);
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student();
+        s.name = "Asha";
+        s.marks = 85;
+        s.show();
+    }
+}
+ENDCODE
+- new creates the object and returns a reference
+- Each object has its own copy of the fields
+- Two variables can point to the same object
+- null means a reference points to nothing
+QUIZ:
+Q: An object is
+A) A method
+B) An instance of a class
+C) A package
+D) A loop
+ANSWER: B
+Q: Which keyword creates an object?
+A) create
+B) make
+C) new
+D) object
+ANSWER: C
+Q: Data belonging to an object is stored in
+A) Fields
+B) Imports
+C) Comments
+D) Labels
+ANSWER: A
+Q: Calling a method on a null reference causes
+A) Nothing
+B) A zero result
+C) A compile error always
+D) NullPointerException
+ANSWER: D
+Q: Student a = new Student(); Student b = a; How many objects?
+A) 2
+B) 1
+C) 0
+D) 3
+ANSWER: B
+
+=== DAY 23 ===
+TITLE: Constructors and this
+MODULE: OOP
+SUMMARY: Set up objects properly when they are created.
+LESSON:
+A constructor has the class name and no return type. It runs when you use new.
+CODE
+class Student {
+    String name;
+    int marks;
+    Student(String name, int marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+    Student(String name) {
+        this(name, 0);   // call the other constructor
+    }
+}
+ENDCODE
+this refers to the current object. It separates a field from a parameter with the same name.
+
+If you write no constructor, Java supplies an empty one. Once you write any constructor, that free one is gone.
+QUIZ:
+Q: A constructor's name must be
+A) init
+B) main
+C) Any name
+D) The class name
+ANSWER: D
+Q: What is the return type of a constructor?
+A) It has none
+B) void
+C) The class
+D) int
+ANSWER: A
+Q: this refers to
+A) The class file
+B) The parent only
+C) The current object
+D) The main method
+ANSWER: C
+Q: this(...) inside a constructor
+A) Creates a new object
+B) Calls another constructor of the same class
+C) Calls the parent
+D) Is illegal
+ANSWER: B
+Q: When does Java supply a default constructor?
+A) Always
+B) Never
+C) When you write none
+D) Only for records with no fields
+ANSWER: C
+
+=== DAY 24 ===
+TITLE: static members
+MODULE: OOP
+SUMMARY: What belongs to the class and not to one object.
+LESSON:
+A static field has one copy shared by all objects. A static method can be called on the class itself.
+CODE
+class Ticket {
+    static int count = 0;
+    final int number;
+    Ticket() {
+        count++;
+        number = count;
+    }
+    static int total() {
+        return count;
+    }
+}
+new Ticket();
+new Ticket();
+System.out.println(Ticket.total()); // 2
+ENDCODE
+- A static method cannot use this
+- It cannot use instance fields without an object
+- Math.sqrt and Integer.parseInt are static methods
+- main is static so the JVM can call it without creating an object
+QUIZ:
+Q: How many copies of a static field exist?
+A) One per object
+B) One per class
+C) Two
+D) None
+ANSWER: B
+Q: Which can a static method not use?
+A) Static fields
+B) Parameters
+C) Local variables
+D) this
+ANSWER: D
+Q: Why is main static?
+A) So it can run without an object
+B) To run faster
+C) To be private
+D) It is only a habit
+ANSWER: A
+Q: Which is a static method call?
+A) s.length()
+B) list.add(1)
+C) Math.sqrt(16)
+D) sc.nextInt()
+ANSWER: C
+Q: In the Ticket example, the second ticket's number is
+A) 0
+B) 2
+C) 1
+D) 3
+ANSWER: B
+ASSIGNMENT: Create a BankAccount class with constructors, a static account counter that gives each account a number, and deposit and withdraw methods.
+
+=== DAY 25 ===
+TITLE: Encapsulation
+MODULE: OOP
+SUMMARY: Protect data and give controlled access.
+LESSON:
+Keep fields private and offer methods to read or change them. The methods can check the values.
+CODE
+class Account {
+    private double balance;
+    public double getBalance() {
+        return balance;
+    }
+    public void deposit(double amount) {
+        if (amount <= 0) throw new IllegalArgumentException("Amount must be positive");
+        balance += amount;
+    }
+}
+ENDCODE
+Benefits:
+- Nobody can set a wrong value from outside
+- You can change the inside without breaking other code
+- A field with only a getter is read only
+QUIZ:
+Q: Encapsulation usually makes fields
+A) public
+B) static
+C) private
+D) global
+ANSWER: C
+Q: A method that returns a field's value is a
+A) Getter
+B) Setter
+C) Constructor
+D) Loader
+ANSWER: A
+Q: Why check values in a setter?
+A) To make it slower
+B) To keep the object valid
+C) Java requires it
+D) To avoid classes
+ANSWER: B
+Q: A private field can be accessed directly from
+A) Any class
+B) Any package
+C) Subclasses only
+D) Its own class
+ANSWER: D
+Q: A field with a getter and no setter is
+A) Write only
+B) Static
+C) Read only from outside
+D) Deleted
+ANSWER: C
+
+=== DAY 26 ===
+TITLE: Packages and access modifiers
+MODULE: OOP
+SUMMARY: Organise classes and control who can see them.
+LESSON:
+A package is a folder of related classes.
+CODE
+// file: com/neuronix/util/MathUtil.java
+package com.neuronix.util;
+public class MathUtil {
+    public static int square(int x) { return x * x; }
+}
+// in another file
+import com.neuronix.util.MathUtil;
+ENDCODE
+Access levels from most open to most closed:
+- public: everywhere
+- protected: same package and subclasses
+- no keyword: same package only
+- private: same class only
+
+java.lang (String, Math, System) is imported automatically.
+QUIZ:
+Q: Which is the most restrictive?
+A) public
+B) private
+C) protected
+D) default
+ANSWER: B
+Q: No access keyword means visible in
+A) Everywhere
+B) Only the class
+C) The same package
+D) Only subclasses anywhere
+ANSWER: C
+Q: Which package is imported automatically?
+A) java.lang
+B) java.util
+C) java.io
+D) java.net
+ANSWER: A
+Q: Which keyword declares the package of a file?
+A) import
+B) module
+C) folder
+D) package
+ANSWER: D
+Q: protected members are visible to
+A) Only the class
+B) Package classes and subclasses
+C) Every class
+D) No one
+ANSWER: B
+
+=== DAY 27 ===
+TITLE: Inheritance
+MODULE: OOP
+SUMMARY: Build a new class from an existing one.
+LESSON:
+A subclass receives the fields and methods of its superclass with the extends keyword.
+CODE
+class Person {
+    String name;
+    void introduce() {
+        System.out.println("I am " + name);
+    }
+}
+class Trainer extends Person {
+    String subject;
+    void teach() {
+        System.out.println(name + " teaches " + subject);
+    }
+}
+ENDCODE
+- Use it for an "is a" relationship: a Trainer is a Person
+- A class can extend only one class
+- Every class extends Object in the end
+- Private fields of the parent are not directly visible in the child
+QUIZ:
+Q: Which keyword creates a subclass?
+A) implements
+B) inherits
+C) extends
+D) super
+ANSWER: C
+Q: How many classes can a class extend?
+A) One
+B) Two
+C) Any number
+D) None
+ANSWER: A
+Q: The root of all classes is
+A) Main
+B) Object
+C) Class
+D) System
+ANSWER: B
+Q: Inheritance models which relationship?
+A) has a
+B) uses a
+C) calls a
+D) is a
+ANSWER: D
+Q: Can Trainer above use introduce()?
+A) No
+B) Only if copied
+C) Yes
+D) Only if static
+ANSWER: C
+ASSIGNMENT: Create Vehicle with subclasses Car and Bike that add their own fields and methods.
+
+=== DAY 28 ===
+TITLE: super and method overriding
+MODULE: OOP
+SUMMARY: Change inherited behaviour and reuse the parent's.
+LESSON:
+CODE
+class Person {
+    String name;
+    Person(String name) { this.name = name; }
+    String role() { return "Person"; }
+}
+class Student extends Person {
+    Student(String name) {
+        super(name);           // parent constructor, must be first
+    }
+    @Override
+    String role() {
+        return "Student, also a " + super.role();
+    }
+}
+ENDCODE
+Overriding means the subclass gives its own version of a method with the same name and parameters.
+
+- @Override lets the compiler catch spelling mistakes
+- The new method cannot be less visible than the old one
+- final methods cannot be overridden
+QUIZ:
+Q: super(...) calls
+A) The same constructor
+B) A static method
+C) The parent constructor
+D) main
+ANSWER: C
+Q: What does @Override do?
+A) Asks the compiler to check you really override
+B) Makes the method static
+C) Hides the class
+D) Speeds it up
+ANSWER: A
+Q: Overriding requires
+A) A different name
+B) The same name and parameters
+C) Different parameters
+D) A new package
+ANSWER: B
+Q: Which cannot be overridden?
+A) A public method
+B) A protected method
+C) A method with parameters
+D) A final method
+ANSWER: D
+Q: super.role() calls
+A) This class's role
+B) Object's role
+C) The parent's role
+D) Nothing
+ANSWER: C
+
+=== DAY 29 ===
+TITLE: Polymorphism
+MODULE: OOP
+SUMMARY: One type of reference, many behaviours.
+LESSON:
+A parent reference can point to a child object. The method that runs depends on the real object, decided at run time.
+CODE
+class Shape { double area() { return 0; } }
+class Circle extends Shape {
+    double r = 2;
+    @Override double area() { return Math.PI * r * r; }
+}
+class Square extends Shape {
+    double s = 3;
+    @Override double area() { return s * s; }
+}
+Shape[] shapes = { new Circle(), new Square() };
+for (Shape sh : shapes) System.out.println(sh.area());
+ENDCODE
+To get back the child type, check first:
+CODE
+if (sh instanceof Circle c) System.out.println(c.r);
+ENDCODE
+Overloading is chosen at compile time, overriding at run time.
+QUIZ:
+Q: Shape s = new Circle(); s.area() runs
+A) Circle's area
+B) Shape's area
+C) Both
+D) Neither
+ANSWER: A
+Q: Which is decided at run time?
+A) Overloading
+B) Overriding
+C) Variable types
+D) Imports
+ANSWER: B
+Q: Which checks the real type of an object?
+A) typeof
+B) is
+C) instanceof
+D) sameas
+ANSWER: C
+Q: Can a Circle reference hold a plain Shape object directly?
+A) Yes
+B) Only in loops
+C) Only if static
+D) No
+ANSWER: D
+Q: A benefit of polymorphism is
+A) Fewer classes always
+B) Code that works with new subclasses unchanged
+C) No need for methods
+D) Faster compiling
+ANSWER: B
+
+=== DAY 30 ===
+TITLE: Abstract classes
+MODULE: OOP
+SUMMARY: Partial classes that subclasses must complete.
+LESSON:
+An abstract class cannot be created with new. It may have abstract methods without a body, plus normal methods and fields.
+CODE
+abstract class Employee {
+    String name;
+    Employee(String name) { this.name = name; }
+    abstract double salary();
+    void print() {
+        System.out.println(name + " earns " + salary());
+    }
+}
+class Intern extends Employee {
+    Intern(String name) { super(name); }
+    double salary() { return 10000; }
+}
+ENDCODE
+A subclass must write every abstract method, or be abstract itself.
+
+Use an abstract class when related classes share code but each must supply one part.
+QUIZ:
+Q: Can you write new Employee("A") here?
+A) Yes
+B) Only once
+C) No
+D) Only in main
+ANSWER: C
+Q: An abstract method has
+A) No body
+B) Two bodies
+C) Only static code
+D) No name
+ANSWER: A
+Q: A concrete subclass must
+A) Be abstract
+B) Implement all abstract methods
+C) Have no constructor
+D) Be private
+ANSWER: B
+Q: Can an abstract class have normal methods?
+A) No
+B) Only static
+C) Only private
+D) Yes
+ANSWER: D
+Q: Intern salary() returns
+A) 0
+B) 10000
+C) null
+D) Nothing
+ANSWER: B
+ASSIGNMENT: Make an abstract class Shape with area and perimeter, implement three shapes and print them from one array.
+
+=== DAY 31 ===
+TITLE: Interfaces
+MODULE: OOP
+SUMMARY: A contract that any class can promise to follow.
+LESSON:
+An interface lists what a class can do. A class uses implements and may implement many interfaces.
+CODE
+interface Payable {
+    double pay();
+    default String currency() { return "INR"; }
+}
+interface Printable {
+    void print();
+}
+class Invoice implements Payable, Printable {
+    public double pay() { return 500; }
+    public void print() { System.out.println(pay() + " " + currency()); }
+}
+ENDCODE
+- Interface methods without a body are public and abstract
+- default methods have a body
+- Fields in an interface are constants
+- Use an interface for a shared ability, an abstract class for shared state
+QUIZ:
+Q: Which keyword does a class use for an interface?
+A) extends
+B) implements
+C) uses
+D) imports
+ANSWER: B
+Q: How many interfaces can a class implement?
+A) One
+B) Two
+C) None
+D) Many
+ANSWER: D
+Q: Fields declared in an interface are
+A) Constants
+B) Private
+C) Changeable per object
+D) Illegal
+ANSWER: A
+Q: A default method is one that
+A) Has no body
+B) Is static only
+C) Has a body in the interface
+D) Cannot be called
+ANSWER: C
+Q: Implemented interface methods must be
+A) private
+B) public
+C) protected
+D) static
+ANSWER: B
+
+=== DAY 32 ===
+TITLE: final and the Object class
+MODULE: OOP
+SUMMARY: toString, equals and hashCode.
+LESSON:
+final has three uses: a variable that cannot be reassigned, a method that cannot be overridden, a class that cannot be extended.
+
+Every class inherits from Object. Override these for your own classes.
+CODE
+class Point {
+    final int x, y;
+    Point(int x, int y) { this.x = x; this.y = y; }
+    @Override public String toString() { return "(" + x + "," + y + ")"; }
+    @Override public boolean equals(Object o) {
+        return o instanceof Point p && p.x == x && p.y == y;
+    }
+    @Override public int hashCode() { return java.util.Objects.hash(x, y); }
+}
+ENDCODE
+If two objects are equal, they must return the same hashCode. HashMap and HashSet depend on this.
+QUIZ:
+Q: A final class cannot be
+A) Created
+B) Used
+C) Extended
+D) Imported
+ANSWER: C
+Q: Which method gives the text form of an object?
+A) toString
+B) asText
+C) print
+D) show
+ANSWER: A
+Q: If a.equals(b) is true then
+A) a == b must be true
+B) Their hashCodes must be equal
+C) Their hashCodes must differ
+D) b is null
+ANSWER: B
+Q: The default equals compares
+A) All fields
+B) The class name
+C) The text
+D) Whether it is the same object
+ANSWER: D
+Q: A final variable
+A) Can be reassigned once more
+B) Is always static
+C) Cannot be reassigned
+D) Must be an int
+ANSWER: C
+
+=== DAY 33 ===
+TITLE: Enums and records
+MODULE: OOP
+SUMMARY: Fixed sets of values and compact data classes.
+LESSON:
+An enum is a type with a fixed list of values.
+CODE
+enum Level { EASY, MEDIUM, HARD }
+Level l = Level.MEDIUM;
+switch (l) {
+    case EASY -> System.out.println("10 marks");
+    case MEDIUM -> System.out.println("20 marks");
+    case HARD -> System.out.println("30 marks");
+}
+for (Level x : Level.values()) System.out.println(x);
+ENDCODE
+A record (Java 16 and later) is a short way to write a class that only holds data. The constructor, accessors, equals, hashCode and toString are generated.
+CODE
+record Student(String name, int marks) { }
+Student s = new Student("Asha", 85);
+System.out.println(s.name() + " " + s);
+ENDCODE
+Record fields cannot be changed.
+QUIZ:
+Q: An enum is used for
+A) A fixed set of values
+B) Any number
+C) Files
+D) Threads
+ANSWER: A
+Q: Which lists all values of enum Level?
+A) Level.list()
+B) Level.all()
+C) Level.values()
+D) Level.each()
+ANSWER: C
+Q: For record Student(String name, int marks), read the name with
+A) s.getName()
+B) s.name()
+C) s->name
+D) name(s)
+ANSWER: B
+Q: Record fields are
+A) Changeable
+B) Static
+C) Public and mutable
+D) Final
+ANSWER: D
+Q: Which does a record generate?
+A) main
+B) Threads
+C) equals, hashCode and toString
+D) A database table
+ANSWER: C
+ASSIGNMENT: Model a food order with an enum for status and records for items. Print the order total.
+
+=== DAY 34 ===
+TITLE: Nested and anonymous classes
+MODULE: OOP
+SUMMARY: Classes declared inside other classes.
+LESSON:
+- A static nested class belongs to the outer class and needs no outer object
+- An inner class (not static) is tied to an outer object
+- An anonymous class is written and created in one place
+CODE
+class Outer {
+    static class Config { int port = 8080; }
+}
+Outer.Config c = new Outer.Config();
+
+interface Greeter { void greet(String n); }
+Greeter g = new Greeter() {
+    public void greet(String n) {
+        System.out.println("Hello " + n);
+    }
+};
+g.greet("Ravi");
+ENDCODE
+Anonymous classes are common for one-off behaviour. Lambdas, which come later, are a shorter form for interfaces with one method.
+QUIZ:
+Q: A static nested class needs
+A) An outer object
+B) No outer object
+C) A main method
+D) An interface
+ANSWER: B
+Q: An anonymous class has
+A) No name
+B) No methods
+C) No body
+D) Two names
+ANSWER: A
+Q: A non-static inner class can access
+A) Nothing outside
+B) Only static members
+C) Fields of its outer object
+D) Only constants
+ANSWER: C
+Q: How is Config above created?
+A) new Config.Outer()
+B) Outer.new()
+C) Config.create()
+D) new Outer.Config()
+ANSWER: D
+Q: Lambdas can replace anonymous classes of interfaces with
+A) Many methods
+B) One abstract method
+C) No methods
+D) Only fields
+ANSWER: B
+
+=== DAY 35 ===
+TITLE: Project: library management system
+MODULE: OOP
+SUMMARY: Apply classes, inheritance and interfaces together.
+LESSON:
+Design before coding.
+
+- Book: id, title, author, available
+- Member: id, name, borrowed books
+- Library: add book, register member, issue, return, search
+
+Give each class one responsibility. Keep fields private. Store books in an array for now and change to a collection after you learn them.
+CODE
+class Library {
+    private Book[] books = new Book[100];
+    private int count;
+    void add(Book b) { books[count++] = b; }
+    Book find(int id) {
+        for (int i = 0; i < count; i++)
+            if (books[i].getId() == id) return books[i];
+        return null;
+    }
+}
+ENDCODE
+Test the awkward cases: issuing a book that is already out, returning a book never issued, and an unknown id.
+QUIZ:
+Q: Which class should know whether a book is available?
+A) Main
+B) Scanner
+C) Book
+D) String
+ANSWER: C
+Q: find above returns what when the id is missing?
+A) null
+B) 0
+C) false
+D) An empty book
+ANSWER: A
+Q: Why keep fields private?
+A) To hide the class
+B) To protect the data's rules
+C) To make it static
+D) To save memory
+ANSWER: B
+Q: "Library has books" is which relationship?
+A) is a
+B) extends
+C) implements
+D) has a
+ANSWER: D
+Q: Which case is worth testing?
+A) Only normal use
+B) Only the menu text
+C) Issuing an already issued book
+D) The class name
+ANSWER: C
+
+=== DAY 36 ===
+TITLE: Exception handling basics
+MODULE: Exceptions
+SUMMARY: Deal with errors without crashing.
+LESSON:
+An exception is an object that signals a problem at run time.
+CODE
+try {
+    int[] a = new int[2];
+    a[5] = 1;
+} catch (ArrayIndexOutOfBoundsException e) {
+    System.out.println("Bad index: " + e.getMessage());
+} catch (Exception e) {
+    System.out.println("Something else");
+} finally {
+    System.out.println("Always runs");
+}
+ENDCODE
+- Put specific catches before general ones
+- finally runs whether or not an error happened
+- Checked exceptions (like IOException) must be caught or declared
+- Unchecked exceptions (like NullPointerException) extend RuntimeException
+QUIZ:
+Q: Which block always runs?
+A) try
+B) finally
+C) catch
+D) else
+ANSWER: B
+Q: Which is a checked exception?
+A) NullPointerException
+B) ArithmeticException
+C) ArrayIndexOutOfBoundsException
+D) IOException
+ANSWER: D
+Q: Order of catch blocks should be
+A) Specific first
+B) General first
+C) Alphabetical
+D) Any
+ANSWER: A
+Q: Unchecked exceptions extend
+A) IOException
+B) String
+C) RuntimeException
+D) Scanner
+ANSWER: C
+Q: e.getMessage() gives
+A) The line count
+B) The error's description
+C) The class file
+D) Nothing ever
+ANSWER: B
+ASSIGNMENT: Make the calculator safe: handle wrong input and division by zero with try and catch.
+
+=== DAY 37 ===
+TITLE: throw, throws and custom exceptions
+MODULE: Exceptions
+SUMMARY: Raise your own errors with clear meaning.
+LESSON:
+throw raises an exception. throws in a method header warns callers that it may happen.
+CODE
+class InsufficientFundsException extends Exception {
+    InsufficientFundsException(String msg) { super(msg); }
+}
+class Account {
+    private double balance = 100;
+    void withdraw(double amt) throws InsufficientFundsException {
+        if (amt > balance)
+            throw new InsufficientFundsException("Balance is only " + balance);
+        balance -= amt;
+    }
+}
+ENDCODE
+Extend Exception for a checked exception, RuntimeException for an unchecked one. Choose names that describe the problem.
+QUIZ:
+Q: Which raises an exception?
+A) throws
+B) catch
+C) throw
+D) raise
+ANSWER: C
+Q: throws appears in
+A) The method header
+B) A loop condition
+C) An import
+D) A field
+ANSWER: A
+Q: A custom checked exception extends
+A) Object only
+B) Exception
+C) RuntimeException
+D) Error
+ANSWER: B
+Q: withdraw(500) on the account above
+A) Sets balance to -400
+B) Does nothing
+C) Returns false
+D) Throws InsufficientFundsException
+ANSWER: D
+Q: Callers of withdraw must
+A) Ignore it
+B) Use a switch
+C) Catch it or declare it
+D) Make it static
+ANSWER: C
+
+=== DAY 38 ===
+TITLE: try-with-resources and good error practice
+MODULE: Exceptions
+SUMMARY: Close resources automatically and handle errors sensibly.
+LESSON:
+Files and connections must be closed. try-with-resources closes them for you, even after an error.
+CODE
+try (BufferedReader r = new BufferedReader(new FileReader("data.txt"))) {
+    System.out.println(r.readLine());
+} catch (IOException e) {
+    System.out.println("Could not read: " + e.getMessage());
+}
+ENDCODE
+The resource must implement AutoCloseable.
+
+Good habits:
+- Do not leave a catch block empty
+- Catch only what you can handle
+- Keep the original cause: new RuntimeException("Save failed", e)
+- Do not use exceptions for normal flow
+QUIZ:
+Q: try-with-resources does what at the end?
+A) Deletes the file
+B) Closes the resource
+C) Prints the error
+D) Restarts
+ANSWER: B
+Q: The resource must implement
+A) Runnable
+B) Comparable
+C) Serializable
+D) AutoCloseable
+ANSWER: D
+Q: An empty catch block is
+A) Bad, it hides errors
+B) Good practice
+C) Required
+D) A compile error
+ANSWER: A
+Q: How do you keep the original cause?
+A) Print it only
+B) Ignore it
+C) Pass it to the new exception
+D) Use finally
+ANSWER: C
+Q: Which import group holds BufferedReader?
+A) java.util
+B) java.io
+C) java.net
+D) java.math
+ANSWER: B
+
+=== DAY 39 ===
+TITLE: Wrapper classes and autoboxing
+MODULE: Collections
+SUMMARY: Objects for primitive values.
+LESSON:
+Each primitive has a class: Integer, Double, Character, Boolean, Long and so on. Collections can hold only objects.
+CODE
+Integer boxed = 5;       // autoboxing
+int back = boxed;        // unboxing
+System.out.println(Integer.MAX_VALUE);
+System.out.println(Integer.compare(3, 9));      // negative
+System.out.println(Character.isDigit('7'));     // true
+System.out.println(Integer.toBinaryString(10)); // 1010
+ENDCODE
+- Compare wrappers with equals, not ==
+- Unboxing null throws NullPointerException
+- Adding 1 to Integer.MAX_VALUE wraps round to a negative number
+QUIZ:
+Q: The wrapper of char is
+A) Char
+B) Chars
+C) Character
+D) CharacterInt
+ANSWER: C
+Q: Autoboxing means
+A) Primitive to wrapper automatically
+B) Wrapper to String
+C) Array to list
+D) int to double
+ANSWER: A
+Q: Integer x = null; int y = x; gives
+A) 0
+B) NullPointerException
+C) -1
+D) null
+ANSWER: B
+Q: Compare two Integer objects' values with
+A) ==
+B) =
+C) !
+D) equals
+ANSWER: D
+Q: Binary of 5 is
+A) 110
+B) 100
+C) 101
+D) 111
+ANSWER: C
+ASSIGNMENT: Read ten numbers as text, convert them with Integer.parseInt, skip the ones that are not numbers, and print the total, largest value and the binary form of the largest.
+
+=== DAY 40 ===
+TITLE: Generics
+MODULE: Collections
+SUMMARY: Write code once that works safely for many types.
+LESSON:
+Generics let a class or method take a type as a parameter.
+CODE
+class Box<T> {
+    private T item;
+    void put(T item) { this.item = item; }
+    T get() { return item; }
+}
+Box<String> b = new Box<>();
+b.put("pen");
+String s = b.get();   // no cast needed
+
+static <T> void printAll(T[] items) {
+    for (T x : items) System.out.println(x);
+}
+static <T extends Number> double sum(java.util.List<T> list) {
+    double total = 0;
+    for (T n : list) total += n.doubleValue();
+    return total;
+}
+ENDCODE
+Type mistakes are found at compile time. Generics cannot use primitives, so use Integer instead of int.
+QUIZ:
+Q: In Box<T>, T is
+A) A variable
+B) A type parameter
+C) A method
+D) A package
+ANSWER: B
+Q: Which is valid?
+A) Box<int>
+B) Box<double>
+C) Box<char>
+D) Box<Integer>
+ANSWER: D
+Q: <T extends Number> means T must be
+A) Number or a subclass
+B) Any type
+C) A String
+D) Exactly int
+ANSWER: A
+Q: A benefit of generics is
+A) Slower code
+B) More casts
+C) Type errors found at compile time
+D) No classes
+ANSWER: C
+Q: new Box<>() uses the
+A) Lambda operator
+B) Diamond operator
+C) Ternary operator
+D) Cast operator
+ANSWER: B
+
+=== DAY 41 ===
+TITLE: Collections and ArrayList
+MODULE: Collections
+SUMMARY: Lists that grow as you add.
+LESSON:
+The collections framework gives ready data structures: List, Set, Queue and Map.
+CODE
+import java.util.*;
+
+List<String> names = new ArrayList<>();
+names.add("Asha");
+names.add("Ravi");
+names.add(1, "Meena");
+System.out.println(names.get(0));
+System.out.println(names.size());        // 3
+names.remove("Ravi");
+System.out.println(names.contains("Ravi")); // false
+Collections.sort(names);
+for (String n : names) System.out.println(n);
+ENDCODE
+ArrayList keeps order, allows duplicates and gives fast access by index. Inserting in the middle is slower because items shift.
+QUIZ:
+Q: How do you get the number of items in a list?
+A) length
+B) length()
+C) size()
+D) count
+ANSWER: C
+Q: Does a List allow duplicates?
+A) Yes
+B) No
+C) Only numbers
+D) Only nulls
+ANSWER: A
+Q: Which adds to the end?
+A) push
+B) add
+C) insertEnd
+D) put
+ANSWER: B
+Q: ArrayList is strongest at
+A) Inserting at the front
+B) Removing duplicates
+C) Key lookup
+D) Access by index
+ANSWER: D
+Q: Collections.sort(list) orders strings
+A) Randomly
+B) By length
+C) In dictionary order
+D) Reverse only
+ANSWER: C
+
+=== DAY 42 ===
+TITLE: LinkedList, stacks and queues
+MODULE: Collections
+SUMMARY: Last in first out, and first in first out.
+LESSON:
+A stack gives back the last item first. A queue gives back the first item first. ArrayDeque does both well.
+CODE
+Deque<Integer> stack = new ArrayDeque<>();
+stack.push(1);
+stack.push(2);
+System.out.println(stack.pop());  // 2
+
+Queue<String> queue = new ArrayDeque<>();
+queue.offer("first");
+queue.offer("second");
+System.out.println(queue.poll()); // first
+ENDCODE
+LinkedList links items to their neighbours, so adding at the ends is cheap but access by index is slow. PriorityQueue returns the smallest item first.
+Uses: undo history (stack), printer jobs (queue), matching brackets (stack).
+QUIZ:
+Q: A stack follows
+A) FIFO
+B) LIFO
+C) Random
+D) Sorted
+ANSWER: B
+Q: Push 1, 2, 3 then pop gives
+A) 1
+B) 2
+C) 0
+D) 3
+ANSWER: D
+Q: queue.poll() removes
+A) The oldest item
+B) The newest item
+C) The largest item
+D) All items
+ANSWER: A
+Q: PriorityQueue returns first
+A) The last added
+B) A random item
+C) The smallest item
+D) The first added
+ANSWER: C
+Q: Which suits undo?
+A) Queue
+B) Stack
+C) Set
+D) Map
+ANSWER: B
+ASSIGNMENT: Write a bracket checker that uses a stack to test whether brackets in a line are balanced.
+
+=== DAY 43 ===
+TITLE: Sets: HashSet and TreeSet
+MODULE: Collections
+SUMMARY: Collections with no duplicates.
+LESSON:
+CODE
+Set<String> tags = new HashSet<>();
+tags.add("java");
+tags.add("oop");
+tags.add("java");               // ignored
+System.out.println(tags.size()); // 2
+
+Set<Integer> sorted = new TreeSet<>(List.of(5, 1, 3));
+System.out.println(sorted);      // [1, 3, 5]
+
+Set<Integer> a = new HashSet<>(List.of(1, 2, 3));
+a.retainAll(List.of(2, 3, 4));   // common items: [2, 3]
+ENDCODE
+- HashSet: fastest, no order guarantee
+- LinkedHashSet: keeps the order you added
+- TreeSet: keeps items sorted
+- Your own classes need equals and hashCode to work in a HashSet
+QUIZ:
+Q: A Set does not allow
+A) Strings
+B) Removal
+C) Duplicates
+D) Looping
+ANSWER: C
+Q: Which keeps items sorted?
+A) TreeSet
+B) HashSet
+C) ArrayList
+D) ArrayDeque
+ANSWER: A
+Q: Which keeps insertion order?
+A) HashSet
+B) LinkedHashSet
+C) TreeSet
+D) PriorityQueue
+ANSWER: B
+Q: retainAll keeps
+A) Everything
+B) Nothing
+C) Only new items
+D) Items also in the other collection
+ANSWER: D
+Q: For custom objects in a HashSet, override
+A) toString only
+B) main
+C) equals and hashCode
+D) compareTo only
+ANSWER: C
+
+=== DAY 44 ===
+TITLE: Maps: HashMap
+MODULE: Collections
+SUMMARY: Store and find values by key.
+LESSON:
+CODE
+Map<String, Integer> marks = new HashMap<>();
+marks.put("Asha", 85);
+marks.put("Ravi", 70);
+marks.put("Asha", 90);                   // replaces 85
+System.out.println(marks.get("Asha"));   // 90
+System.out.println(marks.get("Meena"));  // null
+System.out.println(marks.getOrDefault("Meena", 0));
+for (Map.Entry<String, Integer> e : marks.entrySet())
+    System.out.println(e.getKey() + " " + e.getValue());
+ENDCODE
+Count words:
+CODE
+for (String w : text.split(" "))
+    count.merge(w, 1, Integer::sum);
+ENDCODE
+Keys are unique, values may repeat. TreeMap keeps keys sorted.
+QUIZ:
+Q: In a map, which must be unique?
+A) Values
+B) Keys
+C) Both
+D) Neither
+ANSWER: B
+Q: get on a missing key returns
+A) 0
+B) An exception
+C) Empty string
+D) null
+ANSWER: D
+Q: put with an existing key
+A) Replaces the value
+B) Adds a second entry
+C) Fails
+D) Does nothing
+ANSWER: A
+Q: Which gives a fallback for a missing key?
+A) get
+B) find
+C) getOrDefault
+D) orElse
+ANSWER: C
+Q: Which keeps keys sorted?
+A) HashMap
+B) TreeMap
+C) HashSet
+D) ArrayList
+ANSWER: B
+
+=== DAY 45 ===
+TITLE: Iterators, Comparable and Comparator
+MODULE: Collections
+SUMMARY: Walk through collections and sort your own objects.
+LESSON:
+Use an Iterator to remove items safely while looping.
+CODE
+Iterator<Integer> it = nums.iterator();
+while (it.hasNext())
+    if (it.next() % 2 == 0) it.remove();
+ENDCODE
+Comparable defines the natural order inside the class. Comparator defines other orders outside it.
+CODE
+record Student(String name, int marks) implements Comparable<Student> {
+    public int compareTo(Student o) { return name.compareTo(o.name); }
+}
+Collections.sort(list);                                  // by name
+list.sort(Comparator.comparingInt(Student::marks).reversed()); // top first
+ENDCODE
+QUIZ:
+Q: Which method belongs to Comparable?
+A) compare
+B) sort
+C) compareTo
+D) order
+ANSWER: C
+Q: Removing inside a for-each loop may cause
+A) ConcurrentModificationException
+B) Nothing ever
+C) A compile error
+D) A faster loop
+ANSWER: A
+Q: Comparator is useful for
+A) One fixed order only
+B) Several different orders
+C) Reading files
+D) Threads
+ANSWER: B
+Q: compareTo returns negative when this object is
+A) Equal
+B) Null
+C) Larger
+D) Smaller
+ANSWER: D
+Q: Which safely removes while iterating?
+A) list.remove in for-each
+B) delete
+C) it.remove()
+D) clear in the loop
+ANSWER: C
+ASSIGNMENT: Keep students in a list and print them sorted by name, by marks, and by marks then name.
+
+=== DAY 46 ===
+TITLE: Lambda expressions
+MODULE: Modern Java
+SUMMARY: Pass behaviour as a value.
+LESSON:
+A lambda is a short form of a method for a functional interface, which has one abstract method.
+CODE
+interface MathOp { int apply(int a, int b); }
+MathOp add = (a, b) -> a + b;
+MathOp max = (a, b) -> { return a > b ? a : b; };
+
+Predicate<Integer> even = n -> n % 2 == 0;
+Function<String, Integer> len = String::length;
+Consumer<String> say = System.out::println;
+Supplier<Double> random = Math::random;
+
+names.forEach(n -> System.out.println(n));
+names.removeIf(n -> n.startsWith("A"));
+ENDCODE
+String::length is a method reference, a shorter way to write s -> s.length().
+QUIZ:
+Q: A functional interface has
+A) No methods
+B) One abstract method
+C) Two abstract methods
+D) Only fields
+ANSWER: B
+Q: Which arrow is used in a lambda?
+A) =>
+B) ::
+C) ->
+D) ~>
+ANSWER: C
+Q: Predicate returns
+A) boolean
+B) void
+C) int
+D) String
+ANSWER: A
+Q: Consumer<T> takes a value and returns
+A) The value
+B) boolean
+C) A list
+D) Nothing
+ANSWER: D
+Q: String::length is a
+A) Cast
+B) Method reference
+C) Package
+D) Comment
+ANSWER: B
+
+=== DAY 47 ===
+TITLE: Streams: filter and map
+MODULE: Modern Java
+SUMMARY: Process collections step by step.
+LESSON:
+A stream passes items through a chain of operations.
+CODE
+List<Integer> nums = List.of(5, 2, 8, 1, 9);
+List<Integer> result = nums.stream()
+    .filter(n -> n > 3)
+    .map(n -> n * 10)
+    .sorted()
+    .toList();                 // [50, 80, 90]
+int sum = nums.stream().mapToInt(Integer::intValue).sum(); // 25
+long evens = nums.stream().filter(n -> n % 2 == 0).count(); // 2
+ENDCODE
+- filter keeps items, map changes them
+- Intermediate steps do nothing until a final step runs
+- A stream can be used only once
+- The original list is not changed
+QUIZ:
+Q: Which keeps only matching items?
+A) map
+B) sum
+C) filter
+D) sorted
+ANSWER: C
+Q: map is used to
+A) Transform each item
+B) Remove items
+C) Count items
+D) Create a HashMap
+ANSWER: A
+Q: Which is a final step?
+A) filter
+B) count
+C) map
+D) sorted
+ANSWER: B
+Q: Can one stream be consumed twice?
+A) Yes
+B) Only for lists
+C) Only numbers
+D) No
+ANSWER: D
+Q: Does filtering change the original list?
+A) Yes
+B) Sometimes
+C) No
+D) Only if sorted
+ANSWER: C
+
+=== DAY 48 ===
+TITLE: Streams: collectors and grouping
+MODULE: Modern Java
+SUMMARY: Turn streams into lists, maps and summaries.
+LESSON:
+CODE
+record Student(String name, String branch, int marks) { }
+
+Map<String, List<Student>> byBranch = students.stream()
+    .collect(Collectors.groupingBy(Student::branch));
+
+Map<String, Double> average = students.stream()
+    .collect(Collectors.groupingBy(Student::branch,
+             Collectors.averagingInt(Student::marks)));
+
+String names = students.stream()
+    .map(Student::name)
+    .collect(Collectors.joining(", "));
+
+int total = students.stream().map(Student::marks).reduce(0, Integer::sum);
+ENDCODE
+reduce combines all items into one value. Collectors.toMap and partitioningBy are also useful.
+QUIZ:
+Q: groupingBy produces a
+A) Single number
+B) Map of groups
+C) Set of chars
+D) Thread
+ANSWER: B
+Q: Which joins strings with commas?
+A) groupingBy
+B) reducing
+C) counting
+D) joining
+ANSWER: D
+Q: reduce(0, Integer::sum) on 1, 2, 3 gives
+A) 6
+B) 0
+C) 3
+D) 123
+ANSWER: A
+Q: partitioningBy splits into
+A) Three groups
+B) Ten groups
+C) True and false groups
+D) One group
+ANSWER: C
+Q: collect is a
+A) Intermediate step
+B) Final step
+C) Keyword
+D) Class field
+ANSWER: B
+ASSIGNMENT: From a list of orders, use streams to find the total sales, sales per city and the three biggest orders.
+
+=== DAY 49 ===
+TITLE: Optional and the date and time API
+MODULE: Modern Java
+SUMMARY: Handle missing values and work with dates.
+LESSON:
+Optional says a value may be missing.
+CODE
+Optional<String> first = names.stream().filter(n -> n.startsWith("R")).findFirst();
+System.out.println(first.orElse("none"));
+first.ifPresent(System.out::println);
+ENDCODE
+Dates live in java.time and are immutable.
+CODE
+LocalDate today = LocalDate.now();
+LocalDate exam = LocalDate.of(2027, 3, 15);
+long days = ChronoUnit.DAYS.between(today, exam);
+LocalDate next = today.plusWeeks(1);
+String text = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+ENDCODE
+Calling get() on an empty Optional throws an error, so prefer orElse or ifPresent.
+QUIZ:
+Q: Optional represents
+A) A list
+B) A thread
+C) A value that may be absent
+D) An error code
+ANSWER: C
+Q: Which gives a fallback value?
+A) orElse
+B) get
+C) must
+D) take
+ANSWER: A
+Q: Which holds only a date?
+A) LocalTime
+B) LocalDate
+C) Duration
+D) Instant
+ANSWER: B
+Q: today.plusDays(1) changes today?
+A) Yes
+B) Only on Sunday
+C) Sometimes
+D) No, it returns a new date
+ANSWER: D
+Q: get() on an empty Optional
+A) Returns null
+B) Returns ""
+C) Throws an exception
+D) Waits
+ANSWER: C
+
+=== DAY 50 ===
+TITLE: Reading and writing files
+MODULE: Files and threads
+SUMMARY: Keep data after the program ends.
+LESSON:
+The java.nio.file package is the simplest way.
+CODE
+import java.nio.file.*;
+
+Path p = Path.of("notes.txt");
+Files.writeString(p, "line one\n");
+Files.writeString(p, "line two\n", StandardOpenOption.APPEND);
+for (String line : Files.readAllLines(p))
+    System.out.println(line);
+System.out.println(Files.exists(p));
+ENDCODE
+For large files read line by line.
+CODE
+try (BufferedReader r = Files.newBufferedReader(p)) {
+    String line;
+    while ((line = r.readLine()) != null) System.out.println(line);
+}
+ENDCODE
+File work can throw IOException, so handle or declare it.
+QUIZ:
+Q: Which reads all lines into a list?
+A) Files.lines.list
+B) Files.readAllLines
+C) Path.read
+D) File.get
+ANSWER: B
+Q: To add to the end of a file use
+A) StandardOpenOption.APPEND
+B) OVERWRITE
+C) Files.delete
+D) Path.of
+ANSWER: A
+Q: File operations may throw
+A) SQLException
+B) ArithmeticException
+C) IOException
+D) InterruptedException
+ANSWER: C
+Q: readLine returns what at the end of a file?
+A) Empty string
+B) -1
+C) false
+D) null
+ANSWER: D
+Q: For a very large file it is better to
+A) Read it all at once
+B) Read line by line
+C) Copy it to a String twice
+D) Use an int
+ANSWER: B
+
+=== DAY 51 ===
+TITLE: CSV files and serialization
+MODULE: Files and threads
+SUMMARY: Save objects and table data.
+LESSON:
+A CSV file has one record per line with values separated by commas.
+CODE
+for (String line : Files.readAllLines(Path.of("students.csv"))) {
+    String[] f = line.split(",");
+    students.add(new Student(f[0], Integer.parseInt(f[1].trim())));
+}
+List<String> out = students.stream()
+    .map(s -> s.name() + "," + s.marks()).toList();
+Files.write(Path.of("students.csv"), out);
+ENDCODE
+Serialization turns an object into bytes. The class implements Serializable, and ObjectOutputStream writes it. A field marked transient is not saved.
+
+Only deserialize data you trust, because unsafe input can run harmful code. For exchanging data with other programs, CSV or JSON is usually better.
+QUIZ:
+Q: CSV values are separated by
+A) Tabs only
+B) Commas
+C) Semicolons always
+D) Spaces
+ANSWER: B
+Q: A serializable class implements
+A) Runnable
+B) Comparable
+C) Serializable
+D) Closeable
+ANSWER: C
+Q: A transient field is
+A) Not saved
+B) Saved twice
+C) Constant
+D) Static only
+ANSWER: A
+Q: Deserializing untrusted data is
+A) Always safe
+B) Faster
+C) Required
+D) A security risk
+ANSWER: D
+Q: Which splits a CSV line?
+A) line.cut()
+B) line.split(",")
+C) line.csv()
+D) line.join(",")
+ANSWER: B
+ASSIGNMENT: Extend the library project so that books are loaded from and saved to a CSV file.
+
+=== DAY 52 ===
+TITLE: Threads
+MODULE: Files and threads
+SUMMARY: Run tasks at the same time.
+LESSON:
+A thread is a separate path of execution.
+CODE
+Runnable job = () -> {
+    for (int i = 0; i < 3; i++)
+        System.out.println(Thread.currentThread().getName() + " " + i);
+};
+Thread a = new Thread(job, "A");
+Thread b = new Thread(job, "B");
+a.start();
+b.start();
+a.join();   // wait for it to finish
+b.join();
+ENDCODE
+- start() runs the code in a new thread; run() would just call it normally
+- The order of output can differ on every run
+- Thread.sleep(1000) pauses for one second
+- join and sleep throw InterruptedException
+QUIZ:
+Q: Which starts a new thread?
+A) run()
+B) start()
+C) begin()
+D) go()
+ANSWER: B
+Q: join() makes the caller
+A) Stop the thread
+B) Merge two threads' code
+C) Skip the thread
+D) Wait for the thread to finish
+ANSWER: D
+Q: Which interface holds a task with run()?
+A) Runnable
+B) Comparable
+C) Iterable
+D) Cloneable
+ANSWER: A
+Q: The output order of two threads is
+A) Always A then B
+B) Always B then A
+C) Not guaranteed
+D) Alphabetical
+ANSWER: C
+Q: Thread.sleep takes time in
+A) Seconds
+B) Milliseconds
+C) Minutes
+D) Hours
+ANSWER: B
+
+=== DAY 53 ===
+TITLE: Synchronization
+MODULE: Files and threads
+SUMMARY: Share data between threads safely.
+LESSON:
+count++ is really three steps: read, add, write. Two threads can interleave and lose updates. This is a race condition.
+CODE
+class Counter {
+    private int count;
+    synchronized void inc() { count++; }
+    int get() { return count; }
+}
+ENDCODE
+synchronized lets only one thread at a time run the method on that object.
+
+Other tools:
+- AtomicInteger for simple counters
+- ConcurrentHashMap for shared maps
+
+A deadlock happens when two threads each hold a lock the other needs. Take locks in the same order to avoid it.
+QUIZ:
+Q: A race condition happens when
+A) Threads change shared data without control
+B) A loop is slow
+C) A file is missing
+D) There is one thread
+ANSWER: A
+Q: synchronized allows how many threads in at once per object?
+A) Two
+B) All
+C) One
+D) None
+ANSWER: C
+Q: Which is a thread safe counter?
+A) int
+B) AtomicInteger
+C) Integer
+D) double
+ANSWER: B
+Q: A deadlock means
+A) Fast threads
+B) A memory leak
+C) A compile error
+D) Threads waiting for each other forever
+ANSWER: D
+Q: A thread safe map is
+A) HashMap
+B) TreeMap
+C) ConcurrentHashMap
+D) LinkedHashMap
+ANSWER: C
+
+=== DAY 54 ===
+TITLE: Executors and thread pools
+MODULE: Files and threads
+SUMMARY: Run many tasks with a fixed number of threads.
+LESSON:
+Creating a thread per task is costly. A pool reuses threads.
+CODE
+ExecutorService pool = Executors.newFixedThreadPool(4);
+List<Future<Integer>> results = new ArrayList<>();
+for (int i = 1; i <= 10; i++) {
+    int n = i;
+    results.add(pool.submit(() -> n * n));
+}
+int total = 0;
+for (Future<Integer> f : results) total += f.get();
+System.out.println(total); // 385
+pool.shutdown();
+ENDCODE
+A Callable returns a value, a Runnable does not. Future.get waits for the result. Always shut the pool down.
+QUIZ:
+Q: A thread pool
+A) Creates endless threads
+B) Reuses a set of threads
+C) Removes all threads
+D) Is a database
+ANSWER: B
+Q: Which returns a value?
+A) Runnable
+B) Thread
+C) Callable
+D) main
+ANSWER: C
+Q: Future.get()
+A) Waits for and returns the result
+B) Cancels the task
+C) Starts a pool
+D) Returns at once always
+ANSWER: A
+Q: What should you call when finished with a pool?
+A) close the JVM
+B) stop()
+C) destroy()
+D) shutdown()
+ANSWER: D
+Q: newFixedThreadPool(4) has at most
+A) 1 thread
+B) 4 threads
+C) 10 threads
+D) Unlimited threads
+ANSWER: B
+ASSIGNMENT: Use a thread pool of 4 threads to count the primes below 100000 in ten parts, then add the results.
+
+=== DAY 55 ===
+TITLE: Databases and JDBC
+MODULE: Database and tools
+SUMMARY: Connect Java to a database.
+LESSON:
+JDBC is Java's standard way to talk to relational databases. Add the driver of your database (for example MySQL) to the project.
+
+SQL basics:
+CODE
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(50), marks INT);
+SELECT name, marks FROM student WHERE marks > 60;
+ENDCODE
+Connecting and reading:
+CODE
+String url = "jdbc:mysql://localhost:3306/school";
+try (Connection c = DriverManager.getConnection(url, user, password);
+     Statement st = c.createStatement();
+     ResultSet rs = st.executeQuery("SELECT name, marks FROM student")) {
+    while (rs.next())
+        System.out.println(rs.getString("name") + " " + rs.getInt("marks"));
+}
+ENDCODE
+Keep the password out of your source code.
+QUIZ:
+Q: JDBC is used to
+A) Draw graphics
+B) Talk to databases
+C) Compile code
+D) Send email
+ANSWER: B
+Q: Which reads rows from a result?
+A) rs.next()
+B) rs.row()
+C) rs.read()
+D) rs.loop()
+ANSWER: A
+Q: Which SQL reads data?
+A) INSERT
+B) DELETE
+C) SELECT
+D) DROP
+ANSWER: C
+Q: A primary key
+A) May repeat
+B) Is a password
+C) Is optional text
+D) Identifies each row uniquely
+ANSWER: D
+Q: Where should the database password not be?
+A) In an environment setting
+B) Written in the source code
+C) In a secure store
+D) Entered at run time
+ANSWER: B
+
+=== DAY 56 ===
+TITLE: JDBC: create, update and delete
+MODULE: Database and tools
+SUMMARY: Change data safely with prepared statements.
+LESSON:
+Never build SQL by joining user input into the text, because it allows SQL injection. Use PreparedStatement with ? placeholders.
+CODE
+String sql = "INSERT INTO student (id, name, marks) VALUES (?, ?, ?)";
+try (PreparedStatement ps = c.prepareStatement(sql)) {
+    ps.setInt(1, 1);
+    ps.setString(2, "Asha");
+    ps.setInt(3, 85);
+    int rows = ps.executeUpdate();
+}
+ENDCODE
+UPDATE and DELETE also use executeUpdate. Do not forget the WHERE part.
+
+For several changes that must all succeed, use a transaction: setAutoCommit(false), then commit or rollback.
+QUIZ:
+Q: PreparedStatement protects against
+A) SQL injection
+B) Power cuts
+C) Slow typing
+D) Compile errors
+ANSWER: A
+Q: Parameter numbering starts at
+A) 0
+B) -1
+C) 1
+D) 10
+ANSWER: C
+Q: Which method runs an INSERT?
+A) executeQuery
+B) executeUpdate
+C) runInsert
+D) fetch
+ANSWER: B
+Q: DELETE without WHERE
+A) Deletes nothing
+B) Deletes one row
+C) Gives an error always
+D) Deletes every row
+ANSWER: D
+Q: Which undoes a transaction?
+A) commit
+B) close
+C) rollback
+D) next
+ANSWER: C
+
+=== DAY 57 ===
+TITLE: Unit testing with JUnit
+MODULE: Database and tools
+SUMMARY: Check your code automatically.
+LESSON:
+A unit test calls one small piece of code and checks the result.
+CODE
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CalcTest {
+    @Test
+    void addsTwoNumbers() {
+        assertEquals(7, Calc.add(3, 4));
+    }
+    @Test
+    void rejectsDivisionByZero() {
+        assertThrows(ArithmeticException.class, () -> Calc.divide(1, 0));
+    }
+}
+ENDCODE
+Test normal values, edge values (0, empty, very large) and wrong input. Run the tests after every change. Add JUnit through your editor or a build tool such as Maven.
+QUIZ:
+Q: Which marks a test method?
+A) @Check
+B) @Test
+C) @Main
+D) @Run
+ANSWER: B
+Q: assertEquals(expected, actual) fails when
+A) They are equal
+B) Always
+C) Never
+D) They differ
+ANSWER: D
+Q: Which checks that an exception happens?
+A) assertThrows
+B) assertTrue
+C) assertNull
+D) assertSame
+ANSWER: A
+Q: A good edge case is
+A) Only the number 5
+B) The class name
+C) An empty list
+D) A comment
+ANSWER: C
+Q: Tests are best run
+A) Once a year
+B) After every change
+C) Never
+D) Only by users
+ANSWER: B
+ASSIGNMENT: Write at least five JUnit tests for your library or calculator project, including edge cases and one expected exception.
+
+=== DAY 58 ===
+TITLE: Debugging, clean code and Git
+MODULE: Database and tools
+SUMMARY: Work like a professional developer.
+LESSON:
+Debugging:
+- Read the stack trace from the top and find the first line in your own code
+- Set a breakpoint and step through while watching variables
+- Change one thing at a time
+
+Clean code:
+- Clear names: totalMarks, not tm
+- Classes in PascalCase, methods and variables in camelCase
+- Short methods that do one job
+
+Git keeps the history of your work.
+CODE
+git init
+git add .
+git commit -m "Add library project"
+git branch feature-search
+git push
+ENDCODE
+Never commit passwords or keys.
+QUIZ:
+Q: A breakpoint
+A) Breaks the program permanently
+B) Pauses execution for inspection
+C) Deletes a line
+D) Is a loop
+ANSWER: B
+Q: Java class names usually use
+A) snake_case
+B) lowercase
+C) PascalCase
+D) ALLCAPS
+ANSWER: C
+Q: Which saves a snapshot in Git?
+A) git commit
+B) git init
+C) git status
+D) git log
+ANSWER: A
+Q: A stack trace shows
+A) Memory size
+B) The file list
+C) Test names only
+D) Where the error happened
+ANSWER: D
+Q: Which should never be committed?
+A) Source files
+B) A README
+C) Passwords
+D) Tests
+ANSWER: C
+
+=== DAY 59 ===
+TITLE: Capstone project
+MODULE: Project
+SUMMARY: Build a complete console application.
+LESSON:
+Choose one: student management, bank system, inventory or hostel booking.
+
+Requirements:
+- At least four classes with encapsulation
+- One interface or abstract class
+- Collections for data in memory
+- Exception handling for wrong input
+- Data saved to a file or database
+- A few unit tests
+- A README explaining how to run it
+
+Work in layers: model classes first, then a service class with the rules, then storage, and the menu last. Commit after each working step.
+
+Prepare a short demo: the problem, a run of the program, and one part of the code you are proud of.
+QUIZ:
+Q: Which should you write first?
+A) The model classes
+B) The demo speech
+C) The final menu colours
+D) The README only
+ANSWER: A
+Q: Where should business rules go?
+A) In the menu text
+B) In comments
+C) In a service class
+D) In the README
+ANSWER: C
+Q: Which keeps data after the program closes?
+A) An ArrayList
+B) A file or database
+C) A local variable
+D) A lambda
+ANSWER: B
+Q: Wrong user input should
+A) Crash the program
+B) Be ignored silently
+C) End the JVM
+D) Be handled with a clear message
+ANSWER: D
+Q: A README explains
+A) The JVM
+B) How to use and run the project
+C) Only the author
+D) SQL syntax
+ANSWER: B
+
+=== DAY 60 ===
+TITLE: Revision and interview preparation
+MODULE: Project
+SUMMARY: Review the course and practise common questions.
+LESSON:
+Review these and explain each in your own words:
+- JDK, JRE and JVM
+- The four OOP ideas: encapsulation, inheritance, polymorphism, abstraction
+- Interface and abstract class
+- String, StringBuilder and immutability
+- == and equals, and hashCode
+- ArrayList and LinkedList, HashMap and TreeMap
+- Checked and unchecked exceptions
+- Streams and lambdas
+- Threads and synchronization
+
+Practise writing code on paper: reverse a string, find duplicates, count word frequency, check anagrams. Say your approach first, then code, then test with an example.
+QUIZ:
+Q: Which is not one of the four OOP ideas?
+A) Encapsulation
+B) Inheritance
+C) Compilation
+D) Abstraction
+ANSWER: C
+Q: Which collection fits counting word frequency?
+A) HashMap
+B) ArrayDeque
+C) An int
+D) TreeSet only
+ANSWER: A
+Q: Which is immutable?
+A) StringBuilder
+B) String
+C) ArrayList
+D) HashMap
+ANSWER: B
+Q: In an interview, before coding you should
+A) Stay silent
+B) Start typing at once
+C) Ask to skip
+D) Explain your approach
+ANSWER: D
+Q: Two words are anagrams when
+A) They have the same length only
+B) They start alike
+C) They use the same letters the same number of times
+D) They rhyme
+ANSWER: C
+ASSIGNMENT: Submit your capstone project: GitHub link, README and a short note on what you learned.
+
+=== FINAL TEST ===
+Q: Which part of Java runs bytecode?
+A) javac
+B) JVM
+C) Editor
+D) jar
+ANSWER: B
+Q: What is printed by System.out.println(9 / 4)?
+A) 2.25
+B) 3
+C) 2
+D) 2.0
+ANSWER: C
+Q: Which compares the text of two Strings?
+A) equals
+B) ==
+C) =
+D) compare only
+ANSWER: A
+Q: Which keyword is used to inherit a class?
+A) implements
+B) import
+C) super
+D) extends
+ANSWER: D
+Q: Runtime choice of an overridden method is called
+A) Overloading
+B) Polymorphism
+C) Casting
+D) Boxing
+ANSWER: B
+Q: Which collection stores key and value pairs?
+A) ArrayList
+B) HashSet
+C) HashMap
+D) ArrayDeque
+ANSWER: C
+Q: Which block runs whether or not an exception occurs?
+A) finally
+B) catch
+C) throw
+D) try
+ANSWER: A
+Q: Which cannot be instantiated?
+A) A record
+B) A normal class
+C) A final class
+D) An abstract class
+ANSWER: D
+Q: Which stream operation keeps matching items?
+A) map
+B) filter
+C) reduce
+D) sorted
+ANSWER: B
+Q: Which keyword helps stop two threads changing data at once?
+A) static
+B) final
+C) synchronized
+D) transient
+ANSWER: C

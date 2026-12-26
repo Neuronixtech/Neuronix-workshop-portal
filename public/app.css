@@ -173,7 +173,7 @@ body.has3d .loginHead{color:#fff}
 .fb{background:#eef7ff;border-left:4px solid var(--sky);border-radius:8px;padding:10px 14px;margin:12px 0}
 .steps{display:flex;gap:6px;flex-wrap:wrap}
 .oh td.now{background:#e7f8ef;font-weight:700}
-.bars7{display:flex;align-items:flex-end;gap:8px;height:90px;margin-top:10px}
+.bars7{display:flex;align-items:flex-end;gap:8px;min-height:90px;margin-top:10px}
 .bars7>div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
 .bars7 i{display:block;background:linear-gradient(180deg,#6fc3ff,#4aa8e8);border-radius:6px 6px 0 0;min-height:3px;margin-bottom:3px;animation:rise .6s both}
 .search{max-width:260px}
@@ -219,3 +219,92 @@ body.has3d .loginHead{color:#fff}
 .split>.card{display:flex;flex-direction:column}
 .split>.card #journey{flex:1;min-height:390px;height:auto;border-radius:14px}
 .split>.card:has(#journey){border:0;background:none}
+
+/* streak map: filled days are active, dashed days are gaps where the streak broke */
+.smap{display:flex;flex-wrap:wrap;gap:22px;margin:12px 0}
+.smonth>b{display:block;margin-bottom:6px;font-size:14px}
+.sgrid{display:grid;grid-template-columns:repeat(7,32px);gap:6px}
+.sgrid em{font-style:normal;font-size:11px;color:var(--muted);text-align:center}
+.sgrid i{position:relative;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;box-sizing:border-box}
+.sgrid i.off{color:#b6c0d4}
+.smap i.on,.slegend i.on{background:linear-gradient(180deg,#ffa05c,#ff741f);color:#fff;font-weight:700}
+.sgrid i.link:not(:nth-child(7n+1))::before{content:"";position:absolute;right:100%;width:6px;height:8px;background:#ff8a3d}
+.smap i.gap,.slegend i.gap{border:2px dashed var(--bad);color:var(--bad)}
+.smap i.wait,.slegend i.wait{background:#e4e9f3}
+.sgrid i.today{outline:2px solid var(--navy);outline-offset:2px}
+.slegend{display:flex;gap:16px;flex-wrap:wrap}.slegend span{display:flex;align-items:center;gap:6px}
+.slegend i{width:14px;height:14px;border-radius:50%;display:inline-block;box-sizing:border-box}
+.ended{background:#fff0d9;color:#9a5a00;text-align:center;padding:8px;font-size:13px;font-weight:600}
+.bcard{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:14px;font-weight:400;font-size:13px}
+.bcard b{font-size:16px}.bcard:hover{border-color:var(--orange)}.bcard.on{border-color:var(--orange);background:#fff6ee}
+
+/* ======================= screen sizes and readable text ======================= */
+/* wide tables scroll sideways; .card.flat used to cut them off */
+.card.flat.tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.row>*{max-width:100%}
+img{max-width:100%}
+.lesson{overflow-wrap:anywhere}.lesson pre{overflow-wrap:normal}
+.tli .nd,.eyebrow,#journey .legend,.sgrid em,.badge small,#nex-panel header small,.msg .who,.bars7>div{font-size:12px}
+#menu-btn{display:none}
+
+/* laptop and desktop: logo and account on the first line, the whole menu on its own line */
+@media(min-width:901px){
+  #top .who{margin-left:auto}
+  #top nav{order:3;flex:1 0 100%}
+}
+@media(min-width:1600px){
+  body{font-size:16px}
+  main{max-width:1240px}
+  #top nav{order:0;flex:1}
+}
+
+/* phone and small tablet: the menu folds away behind a button */
+@media(max-width:900px){
+  #top{padding:8px 12px;gap:8px}
+  #top .logo{padding:3px 8px}
+  #top .logo img{height:32px}
+  #menu-btn{display:inline-block;margin-left:auto;min-height:40px}
+  #top nav{display:none;order:4;flex:1 0 100%;flex-direction:column;gap:2px}
+  #top.open nav{display:flex}
+  #top nav a{font-size:16px;padding:11px 12px}
+  #top .who{order:3;flex:1 0 100%;flex-wrap:wrap;gap:8px}
+  #top .who .uname{display:none}
+  #top .who select{width:auto;flex:1;min-width:130px}
+  main{padding:18px 12px 96px}
+}
+@media(max-width:560px){
+  h1{font-size:23px}h2{font-size:19px}
+  .card{padding:15px}
+  .hero{padding:18px 16px}.hero .bar,.hero .xp{min-width:0;width:100%}
+  .kpi b{font-size:26px}
+  input,select,textarea{font-size:16px} /* smaller than this and phones zoom in on typing */
+  button,.btn{min-height:40px}
+  button.sm,.btn.sm{min-height:34px}
+  th,td{padding:8px}
+  .sgrid{grid-template-columns:repeat(7,minmax(0,32px));gap:4px}
+  .podium{gap:6px}.podium b{font-size:13px;overflow-wrap:anywhere}.podium .num{font-size:24px}
+  .badges{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split>.card #journey{min-height:320px}
+  #nex-fab{width:52px;height:52px;right:12px;bottom:12px;font-size:18px}
+}
+
+/* portal rules and the admin's doubt bell */
+.rules ol{margin:0;padding-left:20px}.rules li{margin:6px 0}
+.bellbox{position:relative}
+#bell{position:relative;background:none;border:0;padding:2px 4px;font-size:22px;line-height:1.2}
+#bellcount:not(:empty){position:absolute;top:-4px;right:-6px;background:var(--bad);color:#fff;border-radius:999px;min-width:19px;padding:0 5px;font-size:12px;font-weight:800;line-height:19px}
+#bellpanel{position:absolute;right:0;top:calc(100% + 8px);width:330px;max-height:60vh;overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(10,27,56,.3);z-index:70;padding:12px}
+#bellpanel a{display:block;text-decoration:none;color:var(--ink);border-top:1px solid var(--line);padding:9px 0;margin-top:8px}
+#bellpanel a span{display:block;font-size:13px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bellpanel a small{font-size:12px;color:var(--muted)}
+@media(max-width:900px){#bellpanel{position:fixed;left:8px;right:8px;top:110px;width:auto}}
+
+/* header controls sit on the dark bar, without white boxes */
+#top .who select,#top .who button.ghost,#top #menu-btn{height:36px;background-color:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;font-size:13px;font-weight:600;transition:background-color .2s,border-color .2s}
+#top .who button.ghost,#top #menu-btn{padding:0 12px;min-height:36px}
+#top .who select:hover,#top .who button.ghost:hover,#top #menu-btn:hover{background-color:rgba(255,255,255,.14);border-color:rgba(255,255,255,.36);filter:none}
+#top .who select{appearance:none;cursor:pointer;width:auto;padding:0 32px 0 12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23cfd8ee' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+#top .who select:focus-visible,#top .who button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+#top .who select option{background:#fff;color:var(--ink)}
+#top .who button.ghost#bell{width:36px;padding:0;display:grid;place-items:center;overflow:visible}
+#bell svg{width:19px;height:19px}

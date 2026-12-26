@@ -108,6 +108,44 @@ CREATE INDEX IF NOT EXISTS idx_sub_user ON challenge_subs (user_id);
 if (!db.prepare("SELECT 1 FROM pragma_table_info('users') WHERE name = 'approved'").get())
   db.exec('ALTER TABLE users ADD COLUMN approved INTEGER NOT NULL DEFAULT 1');
 
+// ---------- courses, batches and practice (added later; only ever adds tables and columns) ----------
+db.exec(`
+CREATE TABLE IF NOT EXISTS courses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS batches (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, course_id INTEGER NOT NULL REFERENCES courses(id),
+  start_date TEXT NOT NULL, end_date TEXT, unlocked_day INTEGER NOT NULL DEFAULT 1, auto_release INTEGER NOT NULL DEFAULT 0,
+  final_open INTEGER NOT NULL DEFAULT 0, final_start TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS batch_classes (
+  batch_id INTEGER NOT NULL REFERENCES batches(id) ON DELETE CASCADE, day INTEGER NOT NULL, class_date TEXT, start_time TEXT, end_time TEXT,
+  mode TEXT, venue TEXT, trainer TEXT, notes TEXT, materials TEXT, PRIMARY KEY (batch_id, day)
+);
+CREATE TABLE IF NOT EXISTS batch_due (
+  batch_id INTEGER NOT NULL REFERENCES batches(id) ON DELETE CASCADE,
+  assignment_id INTEGER NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
+  due_date TEXT, PRIMARY KEY (batch_id, assignment_id)
+);
+CREATE TABLE IF NOT EXISTS practice_questions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, course_id INTEGER NOT NULL REFERENCES courses(id), level TEXT NOT NULL, title TEXT NOT NULL,
+  prompt TEXT, lang TEXT NOT NULL DEFAULT 'python', starter TEXT, tests TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS practice_subs (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id INTEGER NOT NULL REFERENCES practice_questions(id) ON DELETE CASCADE,
+  code TEXT, passed INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0, solved INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (user_id, question_id)
+);
+`);
+function addColumn(table, name, def) {
+  if (!db.prepare(`SELECT 1 FROM pragma_table_info('${table}') WHERE name = ?`).get(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${def}`);
+}
+addColumn('users', 'batch_id', 'INTEGER');
+addColumn('users', 'paste_blocks', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('announcements', 'batch_id', 'INTEGER');
+addColumn('share_tokens', 'batch_id', 'INTEGER');
+
 // ---------- password hashing (built-in scrypt, no extra packages) ----------
 const scryptAsync = promisify(crypto.scrypt);
 function hashPassword(pw) {
@@ -150,9 +188,9 @@ function addDays(str, n) {
 const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 
 // ---------- first-run seeding ----------
-function generateClassDates(start, skipSundays = true) {
+function generateClassDates(start, skipSundays = true, count = 17) {
   const out = []; let d = start;
-  while (out.length < 17) {
+  while (out.length < count) {
     if (!(skipSundays && new Date(d + 'T00:00:00Z').getUTCDay() === 0)) out.push(d);
     d = addDays(d, 1);
   }
@@ -213,24 +251,125 @@ function seed() {
 }
 seed();
 
+// First start after batches were added: everything that exists today becomes "Batch 1".
+function seedBatches() {
+  if (db.prepare('SELECT 1 FROM batches').get()) return;
+  db.exec('BEGIN');
+  try {
+    db.prepare('INSERT OR IGNORE INTO courses (name) VALUES (?)').run('Python to AI/ML');
+    const course = db.prepare('SELECT id FROM courses ORDER BY id').get().id;
+    // no end date, so nobody who is studying now gets locked out
+    const bid = Number(db.prepare('INSERT INTO batches (name, course_id, start_date, unlocked_day, auto_release, final_open, final_start) VALUES (?,?,?,?,?,?,?)')
+      .run('Batch 1', course, getSetting('start_date'), Number(getSetting('unlocked_day', 1)), Number(getSetting('auto_release', 0)),
+        Number(getSetting('final_open', 0)), String(getSetting('final_start', '') || '')).lastInsertRowid);
+    db.prepare('INSERT INTO batch_classes SELECT ?, day, class_date, start_time, end_time, mode, venue, trainer, notes, materials FROM classes').run(bid);
+    db.prepare('INSERT INTO batch_due SELECT ?, id, due_date FROM assignments').run(bid);
+    db.prepare("UPDATE users SET batch_id = ? WHERE role = 'student' AND approved = 1").run(bid);
+    const ins = db.prepare('INSERT INTO practice_questions (course_id, level, title, prompt, lang, starter, tests) VALUES (?,?,?,?,?,?,?)');
+    content.practice.forEach(p => ins.run(course, p.level, p.title, p.prompt, 'python', p.starter, JSON.stringify(p.tests)));
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+seedBatches();
+
+// ---------- one syllabus per course ----------
+db.exec(`CREATE TABLE IF NOT EXISTS course_days (
+  course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE, day INTEGER NOT NULL,
+  track TEXT, title TEXT, summary TEXT, lesson TEXT, PRIMARY KEY (course_id, day)
+)`);
+addColumn('courses', 'duration', 'INTEGER NOT NULL DEFAULT 17');
+['challenges', 'questions', 'assignments'].forEach(t => addColumn(t, 'course_id', 'INTEGER'));
+function seedCourses() {
+  db.exec('BEGIN');
+  try {
+    const first = db.prepare('SELECT id FROM courses ORDER BY id').get().id;
+    // everything written before courses had their own syllabus belongs to the first course
+    ['challenges', 'questions', 'assignments'].forEach(t => db.prepare(`UPDATE ${t} SET course_id = ? WHERE course_id IS NULL`).run(first));
+    if (!db.prepare('SELECT 1 FROM course_days WHERE course_id = ?').get(first))
+      db.prepare('INSERT INTO course_days SELECT ?, day, track, title, summary, lesson FROM days').run(first);
+    // the final test used to be stored as "day 18", which a longer course needs for a real day
+    if (getSetting('final_day_moved') === null) {
+      db.prepare('UPDATE questions SET day = ? WHERE day = 18').run(content.FINAL_DAY);
+      db.prepare('UPDATE quiz_subs SET day = ? WHERE day = 18').run(content.FINAL_DAY);
+      setSetting('final_day_moved', 1);
+    }
+    db.prepare('SELECT id, duration FROM courses c WHERE NOT EXISTS (SELECT 1 FROM course_days d WHERE d.course_id = c.id)').all().forEach(c => blankDays(c.id, c.duration));
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+function blankDays(courseId, n) {
+  const ins = db.prepare("INSERT OR IGNORE INTO course_days (course_id, day, track, title, summary, lesson) VALUES (?,?,'General',?,'','')");
+  for (let d = 1; d <= n; d++) ins.run(courseId, d, `Day ${d}`);
+}
+seedCourses();
+
+const getCourse = id => db.prepare('SELECT * FROM courses WHERE id = ?').get(id) || db.prepare('SELECT * FROM courses ORDER BY id').get();
+// project days sit about a third, two thirds and the end of the course (6, 11 and 17 for 17 days)
+function milestonesFor(courseId) {
+  const c = getCourse(courseId), n = c.duration, original = c.id === db.prepare('SELECT MIN(id) m FROM courses').get().m;
+  const generic = { 6: 'Mini project', 11: 'Main project', 17: 'Capstone project' };
+  return content.milestones.map(m => ({
+    ...m, day: m.id === 17 ? n : Math.max(1, Math.round((n * m.id) / 17)),
+    ...(original ? {} : { title: generic[m.id], brief: `Build a project using what you have learned in ${c.name} so far, and share the GitHub link.` }),
+  }));
+}
+const courseTitle = c => (c.id === db.prepare('SELECT MIN(id) m FROM courses').get().m && c.duration === 17
+  ? getSetting('workshop_name') : `${c.duration}-Day ${c.name} Workshop`);
+// students' work pins a course's existing days in place
+const courseHasWork = courseId => !!(
+  db.prepare('SELECT 1 FROM challenge_subs s JOIN challenges c ON c.id = s.challenge_id WHERE c.course_id = ?').get(courseId) ||
+  db.prepare('SELECT 1 FROM assignment_subs s JOIN assignments a ON a.id = s.assignment_id WHERE a.course_id = ?').get(courseId) ||
+  ['quiz_subs', 'projects'].some(t => db.prepare(`SELECT 1 FROM ${t} s JOIN users u ON u.id = s.user_id JOIN batches b ON b.id = u.batch_id WHERE b.course_id = ?`).get(courseId)));
+// give every batch of a course exactly one class per day, and a deadline for every assignment
+function syncBatches(courseId) {
+  db.prepare('SELECT * FROM batches WHERE course_id = ?').all(courseId).forEach(fillBatch);
+}
+
+const getBatch = id => (id ? db.prepare('SELECT b.*, c.name AS course FROM batches b JOIN courses c ON c.id = b.course_id WHERE b.id = ?').get(id) : null);
+const firstBatch = () => db.prepare('SELECT b.*, c.name AS course FROM batches b JOIN courses c ON c.id = b.course_id ORDER BY b.id').get();
+const batchState = b => (b.start_date > todayIST() ? 'upcoming' : b.end_date && b.end_date < todayIST() ? 'ended' : 'active');
+
+// A batch gets one class date per course day, counted from its start date, and a deadline per assignment.
+function fillBatch(b) {
+  const count = db.prepare('SELECT duration FROM courses WHERE id = ?').get(b.course_id).duration;
+  db.prepare('DELETE FROM batch_classes WHERE batch_id = ? AND day > ?').run(b.id, count);
+  const have = new Map(db.prepare('SELECT day, class_date FROM batch_classes WHERE batch_id = ?').all(b.id).map(r => [r.day, r.class_date]));
+  const fresh = generateClassDates(b.start_date, true, count);
+  const ins = db.prepare('INSERT INTO batch_classes (batch_id, day, class_date, start_time, end_time, mode, venue, trainer, notes, materials) VALUES (?,?,?,?,?,?,?,?,?,?)');
+  const dates = [];
+  for (let day = 1; day <= count; day++) {
+    if (!have.has(day)) {
+      // added days carry on after the previous class, so dates the admin changed are respected
+      const prev = dates[day - 2];
+      const dt = have.size && prev ? generateClassDates(addDays(prev, 1), true, 1)[0] : fresh[day - 1];
+      ins.run(b.id, day, dt, content.defaults.startTime, content.defaults.endTime, content.defaults.mode, '', content.defaults.trainer, '', '');
+      dates.push(dt);
+    } else dates.push(have.get(day) || fresh[day - 1]);
+  }
+  db.prepare('SELECT id, day FROM assignments WHERE course_id = ?').all(b.course_id).forEach(a =>
+    db.prepare('INSERT OR IGNORE INTO batch_due VALUES (?,?,?)').run(b.id, a.id, addDays(dates[Math.min(a.day, count) - 1], 1)));
+}
+
 // ---------- which day is open ----------
-function unlockedDay() {
-  let u = Number(getSetting('unlocked_day', 1));
-  if (getSetting('auto_release') === '1') {
-    const r = db.prepare('SELECT MAX(day) d FROM classes WHERE class_date IS NOT NULL AND class_date <= ?').get(todayIST());
+function unlockedDay(b) {
+  if (!b) return 1;
+  let u = Number(b.unlocked_day) || 1;
+  if (b.auto_release) {
+    const r = db.prepare('SELECT MAX(day) d FROM batch_classes WHERE batch_id = ? AND class_date IS NOT NULL AND class_date <= ?').get(b.id, todayIST());
     if (r && r.d) u = Math.max(u, r.d);
   }
-  return Math.max(1, Math.min(17, u));
+  return Math.max(1, Math.min(getCourse(b.course_id).duration, u));
 }
 
 // ---------- scoring ----------
-function maxScores(uptoDay) {
-  const d = uptoDay == null ? 999 : uptoDay;
-  const coding = db.prepare('SELECT COALESCE(SUM(marks),0) s FROM challenges WHERE day <= ?').get(d).s;
-  // the final test (day 18) counts once Day 17 is open
-  const quiz = db.prepare('SELECT COALESCE(SUM(marks),0) s FROM questions WHERE day <= ?').get(d >= 17 ? content.FINAL_DAY : d).s;
-  const assign = db.prepare('SELECT COALESCE(SUM(marks),0) s FROM assignments WHERE day <= ?').get(d).s;
-  const project = content.milestones.filter(m => m.day <= d).reduce((a, m) => a + m.max, 0);
+function maxScores(uptoDay, courseId) {
+  const course = getCourse(courseId), d = uptoDay == null ? course.duration : uptoDay;
+  const sum = (table, upto) => db.prepare(`SELECT COALESCE(SUM(marks),0) s FROM ${table} WHERE course_id = ? AND day <= ?`).get(course.id, upto).s;
+  const coding = sum('challenges', d);
+  // the final test counts once the last day is open
+  const quiz = sum('questions', d >= course.duration ? content.FINAL_DAY : d);
+  const assign = sum('assignments', d);
+  const project = milestonesFor(course.id).filter(m => m.day <= d).reduce((a, m) => a + m.max, 0);
   return { coding, quiz, assign, project, total: coding + quiz + assign + project };
 }
 
@@ -296,18 +435,19 @@ function badgesFor(userId, streak, rank, total) {
 }
 
 // ---------- scoreboard rows ----------
-function studentScores({ engagement = false } = {}) {
-  const unlocked = unlockedDay();
-  const maxSoFar = maxScores(unlocked).total || 1;
-  const maxAll = maxScores().total;
+function studentScores({ engagement = false, batchId = null } = {}) {
+  const batch = getBatch(batchId) || firstBatch();
+  const unlocked = unlockedDay(batch);
+  const maxSoFar = maxScores(unlocked, batch.course_id).total || 1;
+  const maxAll = maxScores(null, batch.course_id).total;
   const rows = db.prepare(`
-    SELECT u.id, u.name, u.usn, u.email, u.branch, u.mobile, u.active, u.approved, u.undertaking_at, u.must_change,
+    SELECT u.id, u.name, u.usn, u.email, u.branch, u.mobile, u.active, u.approved, u.undertaking_at, u.must_change, u.batch_id, u.paste_blocks,
       COALESCE((SELECT SUM(score) FROM challenge_subs WHERE user_id = u.id), 0) AS coding,
       COALESCE((SELECT SUM(score) FROM quiz_subs WHERE user_id = u.id), 0) AS quiz,
       COALESCE((SELECT SUM(marks) FROM assignment_subs WHERE user_id = u.id), 0) AS assign,
       COALESCE((SELECT SUM(marks) FROM projects WHERE user_id = u.id), 0) AS project,
       (SELECT COUNT(*) FROM projects WHERE user_id = u.id) AS projects_submitted
-    FROM users u WHERE u.role = 'student' AND u.approved = 1 ORDER BY u.name`).all().map(r => ({ ...r }));
+    FROM users u WHERE u.role = 'student' AND u.approved = 1 AND u.batch_id = ? ORDER BY u.name`).all(batch.id).map(r => ({ ...r }));
   rows.forEach(r => {
     r.total = r.coding + r.quiz + r.assign + r.project;
     r.pct = Math.round((r.total / maxSoFar) * 1000) / 10;
@@ -334,5 +474,6 @@ module.exports = {
   getSetting, setSetting, maxScores, studentScores,
   milestones: content.milestones, undertaking: content.undertaking, DATA_DIR,
   todayIST, istNow, addDays, toMin, generateClassDates, unlockedDay, streakInfo, streakFromDates, touch,
+  getBatch, firstBatch, batchState, fillBatch, courseTitle, getCourse, milestonesFor, courseHasWork, syncBatches, blankDays,
   levelFor, badgesFor, BADGES, FINAL_DAY: content.FINAL_DAY,
 };
