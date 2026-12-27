@@ -241,6 +241,9 @@ function seed() {
   if (getSetting('final_open') === null) setSetting('final_open', 0);
   if (getSetting('final_minutes') === null) setSetting('final_minutes', 30);
 
+  // students are never forced to change their password
+  db.prepare("UPDATE users SET must_change = 0 WHERE role = 'student' AND must_change = 1").run();
+
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@neuronix.local').toLowerCase();
   if (!db.prepare("SELECT 1 FROM users WHERE role = 'admin'").get()) {
     const pw = process.env.ADMIN_PASSWORD || crypto.randomBytes(6).toString('base64url');

@@ -185,7 +185,7 @@ function adminProjects() { rv.tab = 'p'; return adminReviews(); }
 // ------------------------------------------------------------------ doubts
 async function adminDoubts() {
   const d = await api('/admin/doubts');
-  view().innerHTML = `<h1>Student doubts</h1><p class="muted">Questions students sent with "Ask a trainer". Your answer appears in their Nex chat.</p>
+  view().innerHTML = `<h1>Student doubts <span class="small muted">${esc((currentBatch() || {}).name || '')}</span></h1><p class="muted">Questions students sent with "Ask a trainer". Your answer appears in their Nex chat.</p>
   ${d.open.map(x => `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(x.name)}</h3><span class="small muted">${esc(x.usn)} &middot; ${esc(fmtDate(x.created_at))}</span></div>
   ${x.context.length ? `<details><summary class="small muted">Earlier messages</summary>${x.context.map(c => `<p class="small"><b>${c.role === 'student' ? 'Student' : 'Nex'}:</b> ${esc(c.content).slice(0, 400).replace(/\n/g, '<br>')}</p>`).join('')}</details>` : ''}
   <div class="box" style="white-space:pre-wrap">${esc(x.content)}</div>
@@ -233,7 +233,7 @@ Object.assign(forms, {
 });
 
 // ------------------------------------------------------------------ doubt notifications
-const bell = { count: 0, items: [], seen: null, open: false };
+const bell = { count: 0, items: [], seen: {}, open: false }; // seen: newest doubt per batch
 const bellHtml = () => '<div class="bellbox"><button type="button" class="ghost sm" id="bell" data-act="bell" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="bellcount"></span></button><div id="bellpanel" hidden></div></div>';
 function drawBell() {
   const btn = $('#bell'); if (!btn) return;
@@ -244,12 +244,14 @@ function drawBell() {
   p.innerHTML = `<b>${label}</b>${bell.items.map(x => `<a href="#/admin/doubts" data-act="belldoubt"><strong>${esc(x.name)}</strong><span>${esc(x.text)}</span><small>${esc(fmtDate(x.created_at))}</small></a>`).join('')}`;
 }
 async function checkDoubts() {
-  if (!me || me.role !== 'admin' || me.must_change) { bell.seen = null; bell.count = 0; bell.items = []; bell.open = false; document.title = document.title.replace(/^\(\d+\) /, ''); return; }
+  if (!me || me.role !== 'admin' || me.must_change) { bell.seen = {}; bell.count = 0; bell.items = []; bell.open = false; document.title = document.title.replace(/^\(\d+\) /, ''); return; }
   let d;
+  const batch = batchId();
   try { d = await api('/admin/doubts/notify'); } catch { return; }
+  if (batch !== batchId()) return; // the admin switched batch while this was loading
   const newest = d.items.length ? d.items[0].id : 0;
-  if (bell.seen !== null && newest > bell.seen) toast(`New doubt from ${d.items[0].name}`);
-  bell.seen = Math.max(bell.seen || 0, newest);
+  if (bell.seen[batch] !== undefined && newest > bell.seen[batch]) toast(`New doubt from ${d.items[0].name}`);
+  bell.seen[batch] = Math.max(bell.seen[batch] || 0, newest);
   bell.count = d.count; bell.items = d.items;
   document.title = (d.count ? `(${d.count}) ` : '') + document.title.replace(/^\(\d+\) /, '');
   drawBell();

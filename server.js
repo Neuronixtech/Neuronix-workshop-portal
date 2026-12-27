@@ -129,6 +129,8 @@ app.post('/api/login', wrap(async (req, res) => {
   res.setHeader('Set-Cookie', `nxs=${makeToken(u.id)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${secure}`);
   res.json({ user: publicUser(u) });
 }));
+// every new or reset student login starts with this password; students may change it under Account
+const STUDENT_PASSWORD = process.env.STUDENT_PASSWORD || 'Neuronix@2026';
 // Student self-registration: creates the account as "pending"; an admin must approve it before the student can use the portal.
 const regAttempts = new Map();
 app.post('/api/register', wrap(async (req, res) => {
@@ -137,14 +139,12 @@ app.post('/api/register', wrap(async (req, res) => {
   if (hits.length >= 10) return bad(res, 'Too many registrations from this network. Try again later.', 429);
   const clip = (v, n) => String(v || '').trim().slice(0, n);
   const name = clip(req.body.name, 100), email = clip(req.body.email, 150).toLowerCase();
-  const password = String(req.body.password || '');
   if (!name) return bad(res, 'Please enter your full name');
   if (!/^\S+@\S+\.\S+$/.test(email)) return bad(res, 'Please enter a valid email');
-  if (password.length < 8) return bad(res, 'Password must be at least 8 characters');
   if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return bad(res, 'This email is already registered. Try logging in.');
   hits.push(now); regAttempts.set(req.ip, hits);
   db.prepare("INSERT INTO users (role, name, usn, email, branch, mobile, pass_hash, must_change, approved) VALUES ('student', ?, ?, ?, ?, ?, ?, 0, 0)")
-    .run(name, clip(req.body.usn, 30), email, clip(req.body.branch, 60), clip(req.body.mobile, 20), await hashPasswordAsync(password));
+    .run(name, clip(req.body.usn, 30), email, clip(req.body.branch, 60), clip(req.body.mobile, 20), await hashPasswordAsync(STUDENT_PASSWORD));
   res.json({ ok: true });
 }));
 app.post('/api/logout', (req, res) => {
@@ -584,14 +584,12 @@ A.use((req, res, next) => {
   next();
 });
 
-// Each new or reset login gets its own temporary password; it must be changed at first login (must_change = 1).
-const genPassword = () => 'Nx-' + crypto.randomBytes(6).toString('base64url');
 async function addStudent({ name, usn, email, branch, mobile }, batchId) {
   name = String(name || '').trim(); email = String(email || '').trim().toLowerCase();
   if (!name || !/^\S+@\S+\.\S+$/.test(email)) throw new Error('Name and a valid email are required');
   if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) throw new Error('Email already exists: ' + email);
-  const pw = genPassword();
-  db.prepare("INSERT INTO users (role, name, usn, email, branch, mobile, pass_hash, must_change, batch_id) VALUES ('student', ?, ?, ?, ?, ?, ?, 1, ?)")
+  const pw = STUDENT_PASSWORD;
+  db.prepare("INSERT INTO users (role, name, usn, email, branch, mobile, pass_hash, must_change, batch_id) VALUES ('student', ?, ?, ?, ?, ?, ?, 0, ?)")
     .run(name, String(usn || '').trim(), email, String(branch || '').trim(), String(mobile || '').trim(), await hashPasswordAsync(pw), batchId);
   return { name, usn: String(usn || '').trim(), email, password: pw };
 }
@@ -610,7 +608,7 @@ A.get('/overview', wrap((req, res) => {
     avgStreak: students.length ? Math.round(students.reduce((a, r) => a + r.streak, 0) / students.length * 10) / 10 : 0,
     pendingProjects: db.prepare('SELECT COUNT(*) c FROM projects p JOIN users u ON u.id = p.user_id WHERE p.marks IS NULL AND u.batch_id = ?').get(b.id).c,
     pendingAssignments: db.prepare('SELECT COUNT(*) c FROM assignment_subs s JOIN users u ON u.id = s.user_id WHERE s.marks IS NULL AND u.batch_id = ?').get(b.id).c,
-    openDoubts: openDoubts().length,
+    openDoubts: openDoubts(b.id).length,
     last7: Array.from({ length: 7 }, (_, i) => { const d = addDays(today, i - 6); return { date: d, n: db.prepare('SELECT COUNT(*) c FROM activity a JOIN users u ON u.id = a.user_id WHERE a.day = ? AND u.batch_id = ?').get(d, b.id).c }; }),
     auto_release: !!b.auto_release, manual_day: Number(b.unlocked_day), batch_name: b.name, ai: hasAI(),
     top: students.slice(0, 5),
@@ -826,8 +824,8 @@ A.get('/students/:id', wrap((req, res) => {
   res.json({ user: u, final: fin, finalMax: finalQs(cid).reduce((a, x) => a + x.marks, 0), days, projects, assignments, streak: streakInfo(u.id), xp: row.xp, level: row.level, rank: row.rank, total: row.total, chats: db.prepare("SELECT COUNT(*) c FROM chat_messages WHERE user_id = ? AND role = 'student'").get(u.id).c });
 }));
 A.post('/students/:id/reset-password', wrap(async (req, res) => {
-  const pw = genPassword();
-  const r = db.prepare("UPDATE users SET pass_hash = ?, must_change = 1 WHERE id = ? AND role = 'student'").run(await hashPasswordAsync(pw), Number(req.params.id));
+  const pw = STUDENT_PASSWORD;
+  const r = db.prepare("UPDATE users SET pass_hash = ?, must_change = 0 WHERE id = ? AND role = 'student'").run(await hashPasswordAsync(pw), Number(req.params.id));
   r.changes ? res.json({ password: pw }) : bad(res, 'Not found', 404);
 }));
 A.post('/students/:id/active', wrap((req, res) => {
@@ -1052,19 +1050,19 @@ A.post('/announcements', wrap((req, res) => {
 }));
 A.delete('/announcements/:id', wrap((req, res) => { db.prepare('DELETE FROM announcements WHERE id = ?').run(Number(req.params.id)); res.json({ ok: true }); }));
 
-function openDoubts() {
+function openDoubts(batchId) {
   return db.prepare(`SELECT m.id, m.user_id, m.content, m.created_at, u.name, u.usn FROM chat_messages m JOIN users u ON u.id = m.user_id
-    WHERE m.doubt = 1 AND m.role = 'student' AND NOT EXISTS (SELECT 1 FROM chat_messages t WHERE t.user_id = m.user_id AND t.role = 'trainer' AND t.id > m.id) ORDER BY m.id`).all();
+    WHERE u.batch_id = ? AND m.doubt = 1 AND m.role = 'student' AND NOT EXISTS (SELECT 1 FROM chat_messages t WHERE t.user_id = m.user_id AND t.role = 'trainer' AND t.id > m.id) ORDER BY m.id`).all(batchId);
 }
 A.get('/doubts/notify', wrap((req, res) => {
-  const open = openDoubts();
+  const open = openDoubts(req.batch.id);
   res.json({ count: open.length, items: open.slice(-10).reverse().map(d => ({ id: d.id, name: d.name, text: d.content.slice(0, 120), created_at: d.created_at })) });
 }));
 A.get('/doubts', wrap((req, res) => {
-  const open = openDoubts().map(d => ({ ...d, context: db.prepare('SELECT role, content FROM chat_messages WHERE user_id = ? AND id < ? ORDER BY id DESC LIMIT 4').all(d.user_id, d.id).reverse() }));
+  const open = openDoubts(req.batch.id).map(d => ({ ...d, context: db.prepare('SELECT role, content FROM chat_messages WHERE user_id = ? AND id < ? ORDER BY id DESC LIMIT 4').all(d.user_id, d.id).reverse() }));
   const answered = db.prepare(`SELECT t.id, t.user_id, t.content AS reply, t.created_at, u.name,
     (SELECT content FROM chat_messages m WHERE m.user_id = t.user_id AND m.doubt = 1 AND m.role = 'student' AND m.id < t.id ORDER BY m.id DESC LIMIT 1) AS question
-    FROM chat_messages t JOIN users u ON u.id = t.user_id WHERE t.role = 'trainer' ORDER BY t.id DESC LIMIT 20`).all();
+    FROM chat_messages t JOIN users u ON u.id = t.user_id WHERE t.role = 'trainer' AND u.batch_id = ? ORDER BY t.id DESC LIMIT 20`).all(req.batch.id);
   res.json({ open, answered });
 }));
 A.post('/doubts/:id/reply', wrap((req, res) => {

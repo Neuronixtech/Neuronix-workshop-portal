@@ -32,7 +32,7 @@ On a college lab network, students can open `http://<your-computer-ip>:3000`.
 ## 2. Run the workshop
 
 1. **Add students.** Admin > Students. Paste lines like `Asha Patil, 2SB23CS001, asha@college.edu, CSE`. The page shows each login once. Download the CSV and give each student their own email and password.
-2. **First login.** Each student must set a new password and then sign the undertaking before they can start. Their signature (typed name, time, IP) is saved. The signed time shows on the Students page.
+2. **First login.** Every new or reset student login uses the same default password (set `STUDENT_PASSWORD` to use another one). Students can change it under Account. They must sign the undertaking before they can start. Their signature (typed name, time, IP) is saved. The signed time shows on the Students page.
 3. **Release days.** Admin > Overview > "Release next day" each morning. Students can only open days you have released.
 4. **During the day.** Students read the lesson, solve coding challenges (Check and save), and take the quiz (one attempt). You can allow a quiz again from the student's page.
 5. **Project days (Day 6, 11, 17).** Students submit their GitHub link on the Projects page. Admin > Projects: open the links and give marks and feedback.
@@ -87,7 +87,7 @@ Copy the `data/workshop.db` file (stop the server first, or copy `workshop.db`, 
 - On the first start after this update, existing students, the timetable and released days become **Batch 1**.
 - **Practice** has Easy, Medium and Hard questions for the batch course. It counts towards the streak, not marks.
 - **No pasting:** students cannot paste or drag text into code and answer boxes (link boxes still accept it). Blocked tries are counted on the Students page. It deters copying but a determined student can get around it.
-- New and reset logins get their own temporary password.
+- New and reset student logins use the default student password; ask students to change it.
 - Each **course** has its own length (3 to 90 days), lessons, quizzes, coding tasks, assignments, final test and project days. With `ANTHROPIC_API_KEY` set, adding a course makes Claude write its syllabus, final test and practice questions from the course name; without it the course starts empty. Only Python and JavaScript code can be run and checked in the portal.
 - Without an API key, the syllabus page gives a ready-made request to paste into any AI chat; pasting the reply back fills 5 days at a time.
 - On the syllabus page you can edit each day, build the days from a topic list, copy another course, or **Generate with Claude**. Generating needs `ANTHROPIC_API_KEY` on the server, is billed to that key, and uses `claude-opus-5-6` (change with `CLAUDE_COURSE_MODEL`). Check the lessons and answers before students see them.

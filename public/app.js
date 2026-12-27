@@ -118,7 +118,7 @@ async function route() {
   window.scrollTo(0, 0);
   try {
     if (me.role === 'admin') {
-      await loadBatches(); renderTop();
+      await loadBatches(); renderTop(); checkDoubts();
       if (h === '#/account') return await renderAccount();
       if (h === '#/admin/settings') return await adminSettings();
       if (h.startsWith('#/admin/course/')) return await adminCourse(h.split('/').pop());
@@ -179,15 +179,14 @@ function renderRegister() {
   <div class="grid g2"><div><label for="ru">USN</label><input id="ru" maxlength="30"></div><div><label for="rb">Branch</label><input id="rb" maxlength="60"></div></div>
   <label for="rm">Mobile</label><input id="rm" type="tel" maxlength="20">
   <label for="re">Email (used to log in)</label><input id="re" type="email" autocomplete="username" required>
-  <label for="rp">Password (at least 8 characters)</label><input id="rp" type="password" minlength="8" autocomplete="new-password" required>
   <div class="err" id="rerr"></div><button style="width:100%;margin-top:8px">Register</button></form>
   <p class="muted small" style="text-align:center;margin-bottom:0">Already registered? <a href="#/login">Log in</a></p></div>`;
   fx.network();
   $('#rf').onsubmit = async e => {
     e.preventDefault();
     try {
-      await api('/register', 'POST', { name: $('#rn').value, usn: $('#ru').value, branch: $('#rb').value, mobile: $('#rm').value, email: $('#re').value, password: $('#rp').value });
-      view().innerHTML = `<div class="card login"><h2>Registration sent</h2><p>Thank you! Your account is waiting for admin approval. Once approved, log in with <b>${esc($('#re').value)}</b> and your password.</p><a class="btn" href="#/login">Go to login</a></div>`;
+      await api('/register', 'POST', { name: $('#rn').value, usn: $('#ru').value, branch: $('#rb').value, mobile: $('#rm').value, email: $('#re').value });
+      view().innerHTML = `<div class="card login"><h2>Registration sent</h2><p>Thank you! Your account is waiting for admin approval. Once approved, log in with <b>${esc($('#re').value)}</b> and the default password given by your trainer. You can change it any time under Account.</p><a class="btn" href="#/login">Go to login</a></div>`;
     } catch (err) { $('#rerr').textContent = err.message; }
   };
 }
@@ -526,8 +525,8 @@ p{margin:0 0 7px;text-align:justify}.cl{page-break-inside:avoid;padding-left:22p
     const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
     const slips = lastCreds.map(c => `<section><h1>Neuronix Workshop Portal</h1><h2>Access Acknowledgment</h2>
       <p>Access to the workshop portal has been granted to the student below on ${e(date)}.</p>
-      <table><tr><th>Name</th><td>${e(c.name)}</td></tr><tr><th>USN</th><td>${e(c.usn) || '-'}</td></tr><tr><th>Login email</th><td>${e(c.email)}</td></tr><tr><th>Temporary password</th><td><b>${e(c.password)}</b></td></tr></table>
-      <p>You must change this temporary password when you first log in. Do not share it with anyone.</p>
+      <table><tr><th>Name</th><td>${e(c.name)}</td></tr><tr><th>USN</th><td>${e(c.usn) || '-'}</td></tr><tr><th>Login email</th><td>${e(c.email)}</td></tr><tr><th>Password</th><td><b>${e(c.password)}</b></td></tr></table>
+      <p>You can change this password any time under Account. Do not share it with anyone.</p>
       <div class="sig"><span>Student signature</span><span>Admin signature</span></div></section>`).join('');
     w.document.write(`<!doctype html><title>Access acknowledgment</title><style>body{font-family:Arial,sans-serif;margin:0}section{padding:40px;page-break-after:always;max-width:640px;margin:auto}h1{margin:0;font-size:22px}h2{margin:4px 0 20px;font-weight:normal;color:#444}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #999;padding:8px 10px;text-align:left}th{width:35%;background:#f2f2f2}.sig{display:flex;justify-content:space-between;margin-top:60px}.sig span{border-top:1px solid #000;padding-top:4px;width:40%;text-align:center;font-size:13px}</style>${slips}`);
     w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
