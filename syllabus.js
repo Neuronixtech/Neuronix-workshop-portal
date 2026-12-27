@@ -3,7 +3,7 @@
 const D = require('./db');
 const { db, getCourse, syncBatches, courseHasWork, FINAL_DAY } = D;
 
-const MIN_DAYS = 3, MAX_DAYS = 90;
+const MIN_DAYS = 3, MAX_DAYS = 200;
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 const days = v => Math.max(MIN_DAYS, Math.min(MAX_DAYS, Math.floor(Number(v)) || 17));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -72,7 +72,9 @@ function fit(list, n) {
   return list.flatMap((d, i) => {
     const slots = Math.floor((i + 1) * n / m) - Math.floor(i * n / m);
     return [d, ...Array.from({ length: slots - 1 }, (_, k) => ({
-      ...blank(0), track: d.track, title: `${d.title}: practice ${k + 1}`, summary: `Revise and practise: ${d.title}.`,
+      // practice days repeat the topic's quiz and coding tasks, and the first one sets an assignment
+      ...blank(0), questions: d.questions, challenges: d.challenges, track: d.track,
+      assignments: k === 0 && d.lesson ? [{ title: `Practice: ${d.title}`, description: `Write your own small example or program on "${d.title}" and explain it in your own words.`, marks: 20, kind: 'text' }] : [], title: `${d.title}: practice ${k + 1}`, summary: `Revise and practise: ${d.title}.`,
       lesson: `<h3>Practice and revision</h3><p>Go through the lesson again, type each example yourself and then change it. Note what you still find difficult and ask your trainer.</p>${d.lesson || ''}`,
     }))];
   });
@@ -89,12 +91,102 @@ function resize(courseId, n) {
   syncBatches(courseId);
 }
 
+// The same course at another length, for a batch with its own dates. Returns the course id to use.
+function sized(courseId, n) {
+  const picked = getCourse(courseId);
+  const base = (picked.base_id && db.prepare('SELECT * FROM courses WHERE id = ?').get(picked.base_id)) || picked;
+  if (base.duration === n) return base.id;
+  const made = db.prepare('SELECT id FROM courses WHERE base_id = ? AND duration = ? ORDER BY id').get(base.id, n);
+  if (made) return made.id;
+  let name = `${base.name} - ${n} days`;
+  while (db.prepare('SELECT 1 FROM courses WHERE lower(name) = lower(?)').get(name)) name += ' (new)';
+  const id = Number(db.prepare('INSERT INTO courses (name, duration, base_id) VALUES (?,?,?)').run(name, n, base.id).lastInsertRowid);
+  replace(id, fit(read(base.id), n));
+  db.prepare('INSERT INTO questions (course_id, day, text, options, answer, marks) SELECT ?, day, text, options, answer, marks FROM questions WHERE course_id = ? AND day = ?').run(id, base.id, FINAL_DAY);
+  db.prepare('INSERT INTO practice_questions (course_id, level, title, prompt, lang, starter, tests) SELECT ?, level, title, prompt, lang, starter, tests FROM practice_questions WHERE course_id = ?').run(id, base.id);
+  // with a key, Claude then writes new lessons for this length in place of the practice days
+  if (process.env.ANTHROPIC_API_KEY) startGeneration(id, n, '');
+  return id;
+}
+
 // One topic per line, spread over the chosen number of days, with a lesson outline to fill in.
 function fromTopics(text, n) {
   const topics = String(text || '').split(/\r?\n/).map(t => clip(t, 100)).filter(Boolean);
   if (!topics.length) throw new Error('Write at least one topic, one per line');
   const outline = t => `<h3>What you will learn</h3><ul><li>${esc(t)}</li></ul><h3>Explanation</h3><p>Your trainer will add the explanation here.</p><h3>Try it</h3><p>Write a small example of your own.</p>`;
   return fit(topics.map(t => ({ ...blank(0), title: t, summary: `Learn ${t}.`, lesson: outline(t) })), n);
+}
+
+// ---------- arranging by hand ----------
+// Move, add or remove one day. Once students have submitted work, days can only be added at the end.
+function arrange(courseId, op, day) {
+  const list = read(courseId), i = day - 1;
+  if (op === 'add') {
+    if (list.length >= MAX_DAYS) throw new Error(`A course can have at most ${MAX_DAYS} days`);
+    return resize(courseId, list.length + 1);
+  }
+  if (courseHasWork(courseId)) throw new Error('Students have already submitted work in this course, so days cannot be moved or removed. You can still edit them.');
+  if (!list[i]) throw new Error('No such day');
+  if (op === 'remove') {
+    if (list.length <= MIN_DAYS) throw new Error(`A course needs at least ${MIN_DAYS} days`);
+    list.splice(i, 1);
+  } else {
+    const j = op === 'up' ? i - 1 : i + 1;
+    if (!list[j]) return;
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  replace(courseId, list);
+}
+
+// everything on one day, for the editor
+function readDay(courseId, day) {
+  const d = db.prepare('SELECT day, track, title, summary, lesson FROM course_days WHERE course_id = ? AND day = ?').get(courseId, day);
+  if (!d) return null;
+  const all = t => db.prepare(`SELECT * FROM ${t} WHERE course_id = ? AND day = ? ORDER BY id`).all(courseId, day);
+  return { ...d, questions: all('questions').map(q => ({ ...q, options: JSON.parse(q.options) })), challenges: all('challenges').map(x => ({ ...x, tests: JSON.parse(x.tests) })), assignments: all('assignments') };
+}
+
+// Saves a day's quiz, coding tasks and assignments. Items keep their id, so students' work stays attached.
+function saveDayTasks(courseId, day, body) {
+  const marks = (v, d) => Math.max(1, Math.min(100, Math.floor(Number(v)) || d));
+  const rows = {
+    questions: (body.questions || []).map((q, n) => {
+      const text = clip(q.text, 500), options = (q.options || []).map(o => clip(o, 300)), answer = Number(q.answer);
+      const filled = options.filter(Boolean);
+      if (!text || filled.length < 2 || !options[answer]) throw new Error(`Quiz question ${n + 1}: write the question, at least two options, and choose a correct option that is not empty`);
+      return { id: q.id, v: [text, JSON.stringify(filled), filled.indexOf(options[answer]), marks(q.marks, 2)] };
+    }),
+    challenges: (body.challenges || []).map((x, n) => {
+      const tests = (x.tests || []).filter(t => String(t[0] || '').trim() && String(t[1] || '').trim());
+      if (!clip(x.title, 150) || !tests.length) throw new Error(`Coding task ${n + 1}: write a title and at least one test`);
+      return { id: x.id, v: [clip(x.title, 150), clip(x.prompt, 3000), x.lang === 'javascript' ? 'javascript' : 'python', String(x.starter || '').slice(0, 20000), JSON.stringify(tests), marks(x.marks, 10)] };
+    }),
+    assignments: (body.assignments || []).map((a, n) => {
+      if (!clip(a.title, 150)) throw new Error(`Assignment ${n + 1}: write a title`);
+      return { id: a.id, v: [clip(a.title, 150), clip(a.description, 3000), marks(a.marks, 20), a.kind === 'link' ? 'link' : 'text'] };
+    }),
+  };
+  const cols = { questions: ['text', 'options', 'answer', 'marks'], challenges: ['title', 'prompt', 'lang', 'starter', 'tests', 'marks'], assignments: ['title', 'description', 'marks', 'kind'] };
+  const subs = { challenges: 'SELECT 1 FROM challenge_subs WHERE challenge_id = ?', assignments: 'SELECT 1 FROM assignment_subs WHERE assignment_id = ?' };
+  db.exec('BEGIN');
+  try {
+    for (const t of Object.keys(cols)) {
+      if (!body[t]) continue;
+      const keep = new Set(rows[t].map(r => Number(r.id)));
+      for (const old of db.prepare(`SELECT id FROM ${t} WHERE course_id = ? AND day = ?`).all(courseId, day)) {
+        if (keep.has(old.id)) continue;
+        if (subs[t] && db.prepare(subs[t]).get(old.id)) throw new Error('Students have already submitted work for an item you removed, so it cannot be deleted');
+        if (t === 'assignments') db.prepare('DELETE FROM batch_due WHERE assignment_id = ?').run(old.id);
+        db.prepare(`DELETE FROM ${t} WHERE id = ?`).run(old.id);
+      }
+      for (const r of rows[t]) {
+        if (r.id) db.prepare(`UPDATE ${t} SET ${cols[t].map(k => k + ' = ?').join(', ')} WHERE id = ? AND course_id = ? AND day = ?`).run(...r.v, Number(r.id), courseId, day);
+        else db.prepare(`INSERT INTO ${t} (course_id, day, ${cols[t].join(', ')}) VALUES (?, ?, ${cols[t].map(() => '?').join(', ')})`).run(courseId, day, ...r.v);
+      }
+    }
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  syncBatches(courseId); // new assignments get a deadline in every batch
 }
 
 // ---------- any AI chat, by copy and paste (no API key, no cost) ----------
@@ -323,4 +415,4 @@ function startGeneration(courseId, n, about) {
     .catch(e => { console.error('Course generation failed:', e.message); job.state = 'failed'; job.error = e.message; });
 }
 
-module.exports = { MIN_DAYS, MAX_DAYS, days, clean, read, replace, fit, resize, fromTopics, clear, chatRequest, importText, startGeneration, jobs };
+module.exports = { MIN_DAYS, MAX_DAYS, days, clean, read, replace, fit, sized, arrange, readDay, saveDayTasks, resize, fromTopics, clear, chatRequest, importText, startGeneration, jobs };

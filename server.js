@@ -19,7 +19,7 @@ app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
 // the undertaking and other wording follow the student's own course and its length
 const forCourse = (c, text) => (c.id === db.prepare('SELECT MIN(id) m FROM courses').get().m && c.duration === 17 ? text
-  : text.replace(/17-day Python to AI\/ML/gi, `${c.duration}-day ${c.name}`).replace(/17-day/gi, `${c.duration}-day`));
+  : text.replace(/17-day Python to AI\/ML/gi, `${c.duration}-day ${D.plainName(c)}`).replace(/17-day/gi, `${c.duration}-day`));
 // the saved workshop name belongs to the first course at its original length
 const workshopTitle = c => D.courseTitle(c);
 function undertakingFor(user) {
@@ -647,9 +647,22 @@ const courseView = id => {
   };
 };
 A.get('/courses/:id', wrap((req, res) => { const v = courseView(Number(req.params.id)); v ? res.json(v) : bad(res, 'No such course', 404); }));
+A.get('/courses/:id/days/:day', wrap((req, res) => { const d = Syl.readDay(Number(req.params.id), Number(req.params.day)); d ? res.json(d) : bad(res, 'No such day', 404); }));
+A.post('/courses/:id/arrange', wrap((req, res) => {
+  const id = Number(req.params.id);
+  if (!db.prepare('SELECT 1 FROM courses WHERE id = ?').get(id)) return bad(res, 'No such course', 404);
+  if ((Syl.jobs.get(id) || {}).state === 'running') return bad(res, 'Claude is still writing this course. Wait for it to finish.');
+  if (!['up', 'down', 'add', 'remove'].includes(req.body.op)) return bad(res, 'Unknown change');
+  try { Syl.arrange(id, req.body.op, Number(req.body.day)); res.json({ ok: true }); } catch (e) { bad(res, e.message); }
+}));
 A.put('/courses/:id/days/:day', wrap((req, res) => {
   const t = (v, n) => String(v || '').trim().slice(0, n);
   if (!t(req.body.title, 150)) return bad(res, 'Write a title for the day');
+  if (!db.prepare('SELECT 1 FROM course_days WHERE course_id = ? AND day = ?').get(Number(req.params.id), Number(req.params.day))) return bad(res, 'No such day', 404);
+  // quiz, coding tasks and assignments come only from the "Arrange syllabus" editor
+  if (req.body.questions || req.body.challenges || req.body.assignments) {
+    try { Syl.saveDayTasks(Number(req.params.id), Number(req.params.day), req.body); } catch (e) { return bad(res, e.message); }
+  }
   const r = db.prepare('UPDATE course_days SET track = ?, title = ?, summary = ?, lesson = ? WHERE course_id = ? AND day = ?')
     .run(t(req.body.track, 40) || 'General', t(req.body.title, 150), t(req.body.summary, 300), Syl.clean(req.body.lesson), Number(req.params.id), Number(req.params.day));
   r.changes ? res.json({ ok: true }) : bad(res, 'No such day', 404);
@@ -711,29 +724,47 @@ A.delete('/courses/:id', wrap((req, res) => {
 }));
 A.get('/batches', wrap((req, res) => res.json(db.prepare(`SELECT b.*, c.name AS course, (SELECT COUNT(*) FROM users WHERE batch_id = b.id AND role = 'student') AS students
   FROM batches b JOIN courses c ON c.id = b.course_id ORDER BY b.id`).all().map(b => ({ ...b, state: batchState(b) })))));
+// class days (Monday to Saturday) from the first date to the last
+const classDays = (start, end) => { let n = 0; for (let d = start; d <= end && n < 1000; d = addDays(d, 1)) if (new Date(d + 'T00:00:00Z').getUTCDay() !== 0) n++; return n; };
+const familyOf = id => (db.prepare('SELECT COALESCE(base_id, id) f FROM courses WHERE id = ?').get(id) || {}).f;
+const batchHasWork = bid => ['quiz_subs', 'projects', 'challenge_subs', 'assignment_subs'].some(t => db.prepare(`SELECT 1 FROM ${t} s JOIN users u ON u.id = s.user_id WHERE u.batch_id = ?`).get(bid));
 const saveBatch = (req, res, id) => {
-  const name = String(req.body.name || '').trim().slice(0, 80), course = Number(req.body.course_id);
+  const name = String(req.body.name || '').trim().slice(0, 80);
+  let course = Number(req.body.course_id), note = '';
   const start = String(req.body.start_date || ''), end = String(req.body.end_date || '');
   if (!name) return bad(res, 'Write the batch name');
   if (!db.prepare('SELECT 1 FROM courses WHERE id = ?').get(course)) return bad(res, 'Choose a course');
   if (!isDate(start) || (end && !isDate(end))) return bad(res, 'Pick the start and end dates');
   if (end && end < start) return bad(res, 'The end date is before the start date');
   if (db.prepare('SELECT 1 FROM batches WHERE lower(name) = lower(?) AND id <> ?').get(name, id || 0)) return bad(res, 'That batch name already exists');
+  const old = id ? getBatch(id) : null;
+  if (id && !old) return bad(res, 'No such batch', 404);
+  // make the syllabus as long as the batch: only for a new batch, or when its course or dates change
+  if (req.body.fit_syllabus && end && (!old || old.course_id !== course || old.start_date !== start || (old.end_date || '') !== end)) {
+    const n = classDays(start, end);
+    if (n < Syl.MIN_DAYS) return bad(res, `Choose dates with at least ${Syl.MIN_DAYS} class days`);
+    if (old && batchHasWork(id)) note = 'Students have already submitted work, so the syllabus was left as it is.';
+    else if (old && familyOf(old.course_id) !== familyOf(course) && db.prepare('SELECT 1 FROM users WHERE batch_id = ?').get(id)) return bad(res, 'This batch already has students, so its course cannot be changed. Start a new batch.');
+    else {
+      try { course = Syl.sized(course, Math.min(n, Syl.MAX_DAYS)); } catch (e) { return bad(res, e.message); }
+      if (n > Syl.MAX_DAYS) note = `The syllabus stops at ${Syl.MAX_DAYS} days.`;
+    }
+    if (old && note && familyOf(old.course_id) === familyOf(course)) course = old.course_id;
+  }
+  const done = bid => res.json({ ok: true, id: bid, days: getCourse(course).duration, note });
   if (id) {
-    const old = getBatch(id);
-    if (!old) return bad(res, 'No such batch', 404);
-    if (old.course_id !== course && db.prepare('SELECT 1 FROM users WHERE batch_id = ?').get(id)) return bad(res, 'This batch already has students, so its course cannot be changed. Start a new batch.');
+    if (old.course_id !== course && familyOf(old.course_id) !== familyOf(course) && db.prepare('SELECT 1 FROM users WHERE batch_id = ?').get(id)) return bad(res, 'This batch already has students, so its course cannot be changed. Start a new batch.');
     db.prepare('UPDATE batches SET name = ?, course_id = ?, start_date = ?, end_date = ? WHERE id = ?').run(name, course, start, end || null, id);
     if (old.course_id !== course) {
       db.prepare('DELETE FROM batch_classes WHERE batch_id = ?').run(id);
       db.prepare('DELETE FROM batch_due WHERE batch_id = ?').run(id);
       fillBatch({ id, course_id: course, start_date: start });
     }
-    return res.json({ ok: true, id });
+    return done(id);
   }
   const newId = Number(db.prepare('INSERT INTO batches (name, course_id, start_date, end_date) VALUES (?,?,?,?)').run(name, course, start, end || null).lastInsertRowid);
   fillBatch({ id: newId, course_id: course, start_date: start });
-  res.json({ ok: true, id: newId });
+  done(newId);
 };
 A.post('/batches', wrap((req, res) => saveBatch(req, res)));
 A.put('/batches/:id', wrap((req, res) => saveBatch(req, res, Number(req.params.id))));

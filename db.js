@@ -281,6 +281,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS course_days (
   track TEXT, title TEXT, summary TEXT, lesson TEXT, PRIMARY KEY (course_id, day)
 )`);
 addColumn('courses', 'duration', 'INTEGER NOT NULL DEFAULT 17');
+addColumn('courses', 'base_id', 'INTEGER');
 ['challenges', 'questions', 'assignments'].forEach(t => addColumn(t, 'course_id', 'INTEGER'));
 function seedCourses() {
   db.exec('BEGIN');
@@ -309,7 +310,7 @@ seedCourses();
 const getCourse = id => db.prepare('SELECT * FROM courses WHERE id = ?').get(id) || db.prepare('SELECT * FROM courses ORDER BY id').get();
 // project days sit about a third, two thirds and the end of the course (6, 11 and 17 for 17 days)
 function milestonesFor(courseId) {
-  const c = getCourse(courseId), n = c.duration, original = c.id === db.prepare('SELECT MIN(id) m FROM courses').get().m;
+  const c = getCourse(courseId), n = c.duration, original = (c.base_id || c.id) === db.prepare('SELECT MIN(id) m FROM courses').get().m;
   const generic = { 6: 'Mini project', 11: 'Main project', 17: 'Capstone project' };
   return content.milestones.map(m => ({
     ...m, day: m.id === 17 ? n : Math.max(1, Math.round((n * m.id) / 17)),
@@ -317,7 +318,9 @@ function milestonesFor(courseId) {
   }));
 }
 const courseTitle = c => (c.id === db.prepare('SELECT MIN(id) m FROM courses').get().m && c.duration === 17
-  ? getSetting('workshop_name') : `${c.duration}-Day ${c.name} Workshop`);
+  ? getSetting('workshop_name') : `${c.duration}-Day ${plainName(c)} Workshop`);
+// without the " - 78 days" that tells course copies apart in the admin's lists
+const plainName = c => (c.base_id ? c.name.replace(/ - \d+ days$/, '') : c.name);
 // students' work pins a course's existing days in place
 const courseHasWork = courseId => !!(
   db.prepare('SELECT 1 FROM challenge_subs s JOIN challenges c ON c.id = s.challenge_id WHERE c.course_id = ?').get(courseId) ||
@@ -477,6 +480,6 @@ module.exports = {
   getSetting, setSetting, maxScores, studentScores,
   milestones: content.milestones, undertaking: content.undertaking, DATA_DIR,
   todayIST, istNow, addDays, toMin, generateClassDates, unlockedDay, streakInfo, streakFromDates, touch,
-  getBatch, firstBatch, batchState, fillBatch, courseTitle, getCourse, milestonesFor, courseHasWork, syncBatches, blankDays,
+  getBatch, firstBatch, batchState, fillBatch, courseTitle, plainName, getCourse, milestonesFor, courseHasWork, syncBatches, blankDays,
   levelFor, badgesFor, BADGES, FINAL_DAY: content.FINAL_DAY,
 };

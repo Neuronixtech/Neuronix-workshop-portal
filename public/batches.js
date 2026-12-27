@@ -89,18 +89,19 @@ async function adminSettings() {
 }
 function drawSettings() {
   const e = set.editing;
-  const tabs = [['batches', 'Batches'], ['courses', 'Courses'], ['practice', 'Practice questions'], ['general', 'General']];
+  const tabs = [['batches', 'Batches'], ['courses', 'Courses'], ['practice', 'Practice questions'], ['arrange', 'Arrange syllabus'], ['general', 'General']];
   let body = '';
   if (set.tab === 'batches') body = `<p class="muted">Each batch has its own students, timetable, released days, deadlines, leaderboard and final test. Use the batch list at the top to choose which one you are managing.</p>
     <div class="card"><h3>${e ? 'Edit batch' : 'New batch'}</h3><form data-act="savebatch"><div class="grid g2"><div><label>Batch name</label><input name="name" required maxlength="80" value="${esc(e && e.name)}" placeholder="January 2027"></div>
     <div><label>Course</label><select name="course_id">${courseOpts(e && e.course_id)}</select></div><div><label>From date</label><input type="date" name="start_date" required value="${esc(e && e.start_date)}"></div>
     <div><label>To date (blank means no end)</label><input type="date" name="end_date" value="${esc(e && e.end_date)}"></div></div>
+    <label class="opt" style="margin-top:12px"><input type="checkbox" name="fit_syllabus" checked> Make the syllabus fit these dates (one day for each class, Monday to Saturday)</label>
     <p class="small muted">Students can start from the "from" date. After the "to" date they can view their work but not submit.</p>
     <div class="row"><button>${e ? 'Save batch' : 'Create batch'}</button>${e ? '<button type="button" class="ghost" data-act="setcancel">Cancel</button>' : ''}</div></form></div>
     <div class="card flat tableWrap"><table><tr><th>Batch</th><th>Course</th><th>From</th><th>To</th><th class="n">Students</th><th></th></tr>
     ${adm.batches.map(b => `<tr><td>${esc(b.name)} <span class="chip ${b.state === 'active' ? 'ok' : 'warn'}">${b.state}</span></td><td>${esc(b.course)}</td><td>${esc(shortDate(b.start_date))}</td><td>${b.end_date ? esc(shortDate(b.end_date)) : '-'}</td><td class="n">${b.students}</td>
     <td class="nowrap"><button class="sm ghost" data-act="batchedit" data-id="${b.id}">Edit</button> <button class="sm danger" data-act="batchdel" data-id="${b.id}">Delete</button></td></tr>`).join('')}</table></div>`;
-  if (set.tab === 'courses') body = `<div class="card"><h3>${e ? 'Rename course' : 'Add a course'}</h3><form data-act="savecourse" class="row"><div class="grow"><input name="name" required maxlength="80" value="${esc(e && e.name)}" placeholder="Web Development" aria-label="Course name"></div>${e ? '' : '<input type="number" name="duration" min="3" max="90" value="17" aria-label="Number of days" style="width:90px"> <span class="muted">days</span>'}${!e && set.general.ai ? '<input name="about" style="flex-basis:100%" placeholder="Anything it should cover? (optional)" aria-label="What the course should cover">' : ''}<button>${e ? 'Save' : 'Add course'}</button>${e ? '<button type="button" class="ghost" data-act="setcancel">Cancel</button>' : ''}</form>
+  if (set.tab === 'courses') body = `<div class="card"><h3>${e ? 'Rename course' : 'Add a course'}</h3><form data-act="savecourse" class="row"><div class="grow"><input name="name" required maxlength="80" value="${esc(e && e.name)}" placeholder="Web Development" aria-label="Course name"></div>${e ? '' : '<input type="number" name="duration" min="3" max="200" value="17" aria-label="Number of days" style="width:90px"> <span class="muted">days</span>'}${!e && set.general.ai ? '<input name="about" style="flex-basis:100%" placeholder="Anything it should cover? (optional)" aria-label="What the course should cover">' : ''}<button>${e ? 'Save' : 'Add course'}</button>${e ? '<button type="button" class="ghost" data-act="setcancel">Cancel</button>' : ''}</form>
     <p class="small muted" style="margin-bottom:0">Each course has its own length, lessons, quizzes and tasks. ${set.general.ai ? 'When you add a course, Claude writes its syllabus from the course name (each run is billed to your API key).' : '<b>Automatic syllabus writing is off</b>, so a new course starts empty. Set ANTHROPIC_API_KEY on the server to switch it on.'}</p></div>
     <div class="card flat tableWrap"><table><tr><th>Course</th><th class="n">Days</th><th class="n">Batches</th><th class="n">Practice questions</th><th></th></tr>
     ${adm.courses.map(c => `<tr><td><a href="#/admin/course/${c.id}">${esc(c.name)}</a></td><td class="n">${c.duration}</td><td class="n">${c.batches}</td><td class="n">${c.questions}</td><td class="nowrap"><a class="btn sm" href="#/admin/course/${c.id}">Syllabus</a> <button class="sm ghost" data-act="courseedit" data-id="${c.id}">Rename</button> <button class="sm danger" data-act="coursedel" data-id="${c.id}">Delete</button></td></tr>`).join('')}</table></div>`;
@@ -116,6 +117,7 @@ function drawSettings() {
     <div class="card flat tableWrap"><table><tr><th>Question</th><th>Course</th><th>Difficulty</th><th></th></tr>
     ${set.practice.map(q => `<tr><td>${esc(q.title)}</td><td>${esc((adm.courses.find(c => c.id === q.course_id) || {}).name)}</td><td>${q.level}</td><td class="nowrap"><button class="sm ghost" data-act="pracedit" data-id="${q.id}">Edit</button> <button class="sm danger" data-act="pracdel" data-id="${q.id}">Delete</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No questions yet.</td></tr>'}</table></div>`;
   }
+  if (set.tab === 'arrange') body = arrangeBody();
   if (set.tab === 'general') {
     const g = set.general;
     body = `<div class="card"><h3>Workshop details</h3><form data-act="savegeneral"><div class="grid g2"><div><label>Workshop name</label><input name="workshop_name" value="${esc(g.workshop_name)}"></div><div><label>College</label><input name="college" value="${esc(g.college)}"></div></div>
@@ -124,6 +126,7 @@ function drawSettings() {
     <div class="card"><h3>Backup</h3><p class="muted">Download a copy of the whole database. Do this before big changes, and keep the file private: it holds student details.</p><a class="btn ghost" href="/api/admin/backup">Download backup</a></div>`;
   }
   view().innerHTML = `<h1>Settings</h1><div class="tabs">${tabs.map(([k, t]) => `<button data-act="settab" data-k="${k}" class="${set.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>${body}`;
+  if (set.tab === 'arrange') wireArrange();
 }
 const editSet = item => { set.editing = JSON.parse(JSON.stringify(item)); drawSettings(); window.scrollTo(0, 0); };
 async function saveSet(path, id, body, msg) {
@@ -169,7 +172,13 @@ Object.assign(actions, {
   pracdel(el) { delSet('/admin/practice/' + el.dataset.id, 'Delete this practice question?'); },
 });
 Object.assign(forms, {
-  savebatch(f) { saveSet('/admin/batches', set.editing && set.editing.id, Object.fromEntries(new FormData(f)), 'Batch saved'); },
+  async savebatch(f) {
+    const id = set.editing && set.editing.id;
+    try {
+      const r = await api('/admin/batches' + (id ? '/' + id : ''), id ? 'PUT' : 'POST', Object.fromEntries(new FormData(f)));
+      set.editing = null; toast(`Batch saved with a ${r.days}-day syllabus. ${r.note}`); await loadBatches(); route();
+    } catch (e) { fail(e); }
+  },
   async savecourse(f) {
     const v = Object.fromEntries(new FormData(f));
     if (set.editing) return saveSet('/admin/courses', set.editing.id, v, 'Course saved');
@@ -196,6 +205,7 @@ function batchBoard() {
   ${newBatch.open ? `<form data-act="startbatch" style="margin-top:14px"><div class="grid g2"><div><label>Batch name</label><input name="name" required maxlength="80" placeholder="December batch ${adm.batches.length + 1}"></div>
     <div><label>Course</label><select name="course_id">${courseOpts(cur && cur.course_id)}</select></div><div><label>From date</label><input type="date" name="start_date" required value="${todayIST()}"></div>
     <div><label>To date (blank means no end)</label><input type="date" name="end_date"></div></div>
+    <label class="opt" style="margin-top:12px"><input type="checkbox" name="fit_syllabus" checked> Make the syllabus fit these dates (one day for each class, Monday to Saturday)</label>
     <div class="row" style="margin-top:12px"><button>Start batch</button><button type="button" class="ghost" data-act="nbclose">Cancel</button></div></form>` : ''}
   ${[...months].map(([m, list]) => `<h4 style="margin:16px 0 8px">${m} &middot; ${list.length} batch${list.length > 1 ? 'es' : ''}</h4>
     <div class="grid g3">${list.map(b => `<button type="button" class="bcard ${cur && b.id === cur.id ? 'on' : ''}" data-act="pickbatch" data-id="${b.id}">
@@ -211,7 +221,7 @@ Object.assign(actions, {
 forms.startbatch = async f => {
   try {
     const r = await api('/admin/batches', 'POST', Object.fromEntries(new FormData(f)));
-    newBatch.open = false; setBatchId(r.id); toast('New batch started'); route();
+    newBatch.open = false; setBatchId(r.id); toast(`New batch started with a ${r.days}-day syllabus. ${r.note}`); route();
   } catch (e) { fail(e); }
 };
 
@@ -232,7 +242,7 @@ function drawCourse() {
   const first = c.id === Math.min(...adm.courses.map(x => x.id)), running = job && job.state === 'running';
   const e = syl.edit && days.find(d => d.day === syl.edit);
   const others = adm.courses.filter(x => x.id !== c.id);
-  const length = `<div><label>Number of days (3 to 90)</label><input type="number" name="duration" min="3" max="90" value="${c.duration}" required style="width:130px"></div>`;
+  const length = `<div><label>Number of days (3 to 200)</label><input type="number" name="duration" min="3" max="200" value="${c.duration}" required style="width:130px"></div>`;
   view().innerHTML = `<p><a href="#/admin/settings">&larr; Settings</a></p><h1>${esc(c.name)} <span class="muted" style="font-size:16px">${c.duration} days</span></h1>
   ${short.map(b => `<div class="card"><b>${esc(b.name)} ends on ${esc(b.end_date)}, but its last class is on ${esc(b.last)}.</b><p class="muted small" style="margin-bottom:0">Change the batch end date in Settings, or students are locked out before the course finishes.</p></div>`).join('')}
   ${running ? `<div class="card"><b>Claude is writing this course: ${job.done} of ${job.total} days done.</b><p class="muted">This takes a few minutes. You can leave this page and come back.</p></div>` : ''}
@@ -289,3 +299,81 @@ Object.assign(forms, {
     try { await api(`/admin/courses/${syl.data.course.id}/build`, 'POST', body); toast(how === 'ai' ? 'Claude has started writing' : 'Syllabus updated'); await loadBatches(); await adminCourse(syl.data.course.id); } catch (e) { fail(e); }
   },
 });
+
+// ------------------------------------------------------------------ settings: arrange a syllabus by hand
+const arr = { id: 0, data: null, day: null };
+function arrangeBody() {
+  const pick = `<div class="card"><label for="arrcourse" style="margin-top:0">Course</label><select id="arrcourse">${courseOpts(arr.id)}</select>
+    <p class="small muted" style="margin-bottom:0">Move days up or down, add or remove days, and change everything inside each day.</p></div>`;
+  if (!arr.data || arr.data.course.id !== arr.id) return pick + '<p class="muted">Loading...</p>';
+  if (arr.day) return dayForm(arr.day);
+  const { days, locked } = arr.data;
+  const move = (op, d, label, off) => `<button class="sm ghost" data-act="arrop" data-op="${op}" data-day="${d}" title="${op === 'up' ? 'Move up' : 'Move down'}" ${off || locked ? 'disabled' : ''}>${label}</button>`;
+  return `${pick}${locked ? '<div class="card"><b>Students have submitted work in this course.</b><p class="muted small" style="margin-bottom:0">You can still edit each day and add days at the end, but not move or remove days.</p></div>' : ''}
+  <div class="card flat tableWrap"><table><tr><th>Day</th><th>Topic</th><th>Order</th><th></th></tr>
+  ${days.map((d, i) => `<tr><td>${d.day}</td><td>${esc(d.title)}<div class="small muted">Quiz ${d.questions} &middot; Coding ${d.challenges} &middot; Assignments ${d.assignments}${d.lesson ? '' : ' &middot; no lesson yet'}</div></td>
+    <td class="nowrap">${move('up', d.day, '&uarr;', i === 0)} ${move('down', d.day, '&darr;', i === days.length - 1)}</td>
+    <td class="nowrap"><button class="sm" data-act="arredit" data-day="${d.day}">Edit</button> <button class="sm danger" data-act="arrop" data-op="remove" data-day="${d.day}" ${locked ? 'disabled' : ''}>Remove</button></td></tr>`).join('')}</table></div>
+  <button data-act="arrop" data-op="add">+ Add a day at the end</button>`;
+}
+function wireArrange() {
+  if (!adm.courses.some(c => c.id === arr.id)) arr.id = adm.courses[0].id;
+  const sel = $('#arrcourse');
+  if (sel) { sel.value = arr.id; sel.onchange = () => { arr.id = Number(sel.value); arr.day = null; loadArrange(); }; }
+  if (!arr.day && (!arr.data || arr.data.course.id !== arr.id)) loadArrange();
+}
+async function loadArrange() {
+  const id = arr.id;
+  try { const data = await api('/admin/courses/' + id); if (id !== arr.id || set.tab !== 'arrange' || location.hash !== '#/admin/settings') return; arr.data = data; drawSettings(); } catch (e) { fail(e); }
+}
+const removeBtn = '<button type="button" class="sm danger" data-act="arrdrop" style="margin-top:10px">Remove</button>';
+const pickList = (name, value, list) => `<select data-f="${name}">${list.map(([v, t]) => `<option value="${v}" ${String(value) === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+const itemHtml = {
+  questions: (q = {}) => `<div class="box item" data-id="${q.id || ''}"><label>Question</label><input data-f="text" value="${esc(q.text)}">
+    <div class="grid g2">${[0, 1, 2, 3].map(i => `<div><label>Option ${'ABCD'[i]}</label><input data-f="o${i}" value="${esc((q.options || [])[i])}"></div>`).join('')}
+    <div><label>Correct option</label>${pickList('answer', q.answer || 0, [['0', 'A'], ['1', 'B'], ['2', 'C'], ['3', 'D']])}</div><div><label>Marks</label><input data-f="marks" type="number" min="1" value="${q.marks || 2}"></div></div>${removeBtn}</div>`,
+  challenges: (x = {}) => `<div class="box item" data-id="${x.id || ''}"><label>Title</label><input data-f="title" value="${esc(x.title)}">
+    <label>Task for the student</label><textarea data-f="prompt" rows="3">${esc(x.prompt)}</textarea>
+    <div class="grid g2"><div><label>Language</label>${pickList('lang', x.lang || 'python', [['python', 'Python'], ['javascript', 'JavaScript']])}</div><div><label>Marks</label><input data-f="marks" type="number" min="1" value="${x.marks || 10}"></div></div>
+    <label>Starter code</label><textarea data-f="starter" class="code" style="min-height:90px">${esc(x.starter)}</textarea>
+    <label>Tests, one per line: <span class="mono">expression -&gt; expected value</span></label><textarea data-f="tests" rows="3" class="mono">${esc((x.tests || []).map(t => `${t[0]} -> ${t[1]}${t[2] ? ' @@ ' + t[2] : ''}`).join('\n'))}</textarea>${removeBtn}</div>`,
+  assignments: (a = {}) => `<div class="box item" data-id="${a.id || ''}"><label>Title</label><input data-f="title" value="${esc(a.title)}">
+    <label>What the student must do</label><textarea data-f="description" rows="3">${esc(a.description)}</textarea>
+    <div class="grid g2"><div><label>Student submits</label>${pickList('kind', a.kind || 'text', [['text', 'A written answer'], ['link', 'A link']])}</div><div><label>Marks</label><input data-f="marks" type="number" min="1" value="${a.marks || 20}"></div></div>${removeBtn}</div>`,
+};
+function dayForm(d) {
+  const part = (key, title, add) => `<div class="card"><h3>${title}</h3><div data-list="${key}">${d[key].map(x => itemHtml[key](x)).join('')}</div>
+    <button type="button" class="ghost" data-act="arradd" data-k="${key}" style="margin-top:10px">${add}</button></div>`;
+  return `<p><button type="button" class="ghost" data-act="arrback">&larr; All days</button></p>
+  <form data-act="arrsave" novalidate><div class="card"><h3>Day ${d.day}: ${esc(arr.data.course.name)}</h3><div class="grid g2"><div><label>Title</label><input name="title" value="${esc(d.title)}"></div><div><label>Module</label><input name="track" value="${esc(d.track)}"></div></div>
+    <label>One-line summary</label><input name="summary" value="${esc(d.summary)}"><label>Lesson and explanation (plain text is fine)</label><textarea name="lesson" rows="14">${esc(d.lesson)}</textarea></div>
+  ${part('questions', 'Quiz questions', '+ Add question')}${part('challenges', 'Coding practice', '+ Add coding task')}${part('assignments', 'Assignments', '+ Add assignment')}
+  <div class="row"><button>Save day ${d.day}</button><button type="button" class="ghost" data-act="arrback">Cancel</button></div></form>`;
+}
+Object.assign(actions, {
+  async arredit(el) {
+    try { arr.day = await api(`/admin/courses/${arr.id}/days/${el.dataset.day}`); drawSettings(); window.scrollTo(0, 0); } catch (e) { fail(e); }
+  },
+  arrback() { arr.day = null; drawSettings(); },
+  arradd(el) { document.querySelector(`[data-list="${el.dataset.k}"]`).insertAdjacentHTML('beforeend', itemHtml[el.dataset.k]()); },
+  arrdrop(el) { el.closest('.item').remove(); },
+  async arrop(el) {
+    const { op, day } = el.dataset;
+    if (op === 'remove' && !confirm(`Remove day ${day} with its lesson, quiz and tasks?`)) return;
+    try { await api(`/admin/courses/${arr.id}/arrange`, 'POST', { op, day: Number(day) || 0 }); toast('Syllabus updated'); await loadBatches(); await loadArrange(); } catch (e) { fail(e); }
+  },
+});
+forms.arrsave = async f => {
+  const body = Object.fromEntries(new FormData(f));
+  if (body.lesson.trim() && !/<(p|h3|h4|ul|ol|pre|table)\b/i.test(body.lesson)) body.lesson = body.lesson.trim().split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+  for (const key of ['questions', 'challenges', 'assignments']) {
+    body[key] = [...f.querySelectorAll(`[data-list="${key}"] .item`)].map(box => {
+      const v = { id: Number(box.dataset.id) || null };
+      box.querySelectorAll('[data-f]').forEach(i => { v[i.dataset.f] = i.value; });
+      if (key === 'questions') { v.options = [v.o0, v.o1, v.o2, v.o3]; v.answer = Number(v.answer); }
+      if (key === 'challenges') v.tests = parseTests(v.tests);
+      return v;
+    });
+  }
+  try { await api(`/admin/courses/${arr.id}/days/${arr.day.day}`, 'PUT', body); arr.day = null; toast('Day saved'); await loadArrange(); } catch (e) { fail(e); }
+};
