@@ -141,6 +141,7 @@ async function route() {
     if (h === '#/account') return await renderAccount();
     if (!isReady()) return renderNoBatch();
     if (h === '#/practice') return await renderPractice();
+    if (h === '#/sunday') return await renderSunday();
     if (h.startsWith('#/day/')) { const p = h.split('/'); return await renderDay(Number(p[2]), p[3]); }
     if (h === '#/final') return await renderFinal();
     if (h === '#/classes') return await renderClasses();

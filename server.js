@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const D = require('./db');
 const { db, hashPasswordAsync, verifyPasswordAsync, getSetting, setSetting, maxScores, studentScores, milestones, undertaking, DATA_DIR,
-  todayIST, istNow, addDays, toMin, generateClassDates, unlockedDay, streakInfo, touch, levelFor, badgesFor,
+  todayIST, istNow, addDays, toMin, generateClassDates, unlockedDay, streakInfo, touch, filledDays, restoresLeft, missedDays, restoreStreak, levelFor, badgesFor,
   getBatch, firstBatch, batchState, fillBatch, getCourse, milestonesFor, courseHasWork, syncBatches, blankDays } = D;
 const Syl = require('./syllabus');
 const { answer: botAnswer, hasAI } = require('./bot');
@@ -274,19 +274,20 @@ app.get('/api/dashboard', needStudent, wrap((req, res) => {
   const badges = badgesFor(req.user.id, streak, me.rank, me.total).filter(b => b.id !== 'polyglot' || twoLangs || b.earned);
   const pend = pendingAssignments(req.user.id, u, bid);
   // every day the student was active, for the streak map
-  const activeDates = db.prepare('SELECT day FROM activity WHERE user_id = ? ORDER BY day').all(req.user.id).map(r => r.day);
+  const activeDates = [...new Set([...db.prepare('SELECT day FROM activity WHERE user_id = ?').all(req.user.id).map(r => r.day), ...filledDays(req.user.id)])].sort();
   const today = todayIST();
   const mapFrom = activeDates[0] && activeDates[0] < req.batch.start_date ? activeDates[0] : req.batch.start_date;
   const mapTo = req.batch.end_date && req.batch.end_date < today ? req.batch.end_date : today;
+  const sunday = req.ended ? null : sundayFor(req.user.id, req.batch.course_id);
   res.json({
     streak_map: { from: mapFrom, to: mapTo, today, days: activeDates },
     me: { coding: me.coding, quiz: me.quiz, assign: me.assign, project: me.project, total: me.total, pct: me.pct, rank: me.rank, xp: me.xp },
     level: levelFor(me.xp), streak, badges,
     students: sc.rows.length, maxSoFar: sc.maxSoFar, maxAll: sc.maxAll, unlocked: u, days, projects: prj,
     announcements: newsFor(bid, 4),
-    nextClass: nextClass(bid), availability: availability(bid), mission: missionFor(req.user.id, u, bid),
+    nextClass: nextClass(bid), availability: availability(bid), mission: sunday && !sunday.done ? { text: 'Sunday task: solve the coding challenge', route: '#/sunday' } : missionFor(req.user.id, u, bid),
     pendingAssignments: pend.slice(0, 5), pendingCount: pend.length,
-    start_date: req.batch.start_date, ai: hasAI(),
+    start_date: req.batch.start_date, ai: hasAI(), sunday,
   });
 }));
 
@@ -527,6 +528,35 @@ app.post('/api/practice/:id/submit', needStudent, wrap((req, res) => {
   touch(req.user.id);
   res.json({ ok: true, solved: passed === total });
 }));
+// ---------- student: Sunday coding challenge (keeps the streak going on the day without a class) ----------
+db.exec(`CREATE TABLE IF NOT EXISTS sunday_subs (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, code TEXT, PRIMARY KEY (user_id, day)
+)`);
+const isSunday = day => new Date(day + 'T00:00:00Z').getUTCDay() === 0;
+// a new question each week from the course's practice questions, or its daily coding tasks if it has none
+function sundayFor(userId, courseId) {
+  const day = todayIST();
+  if (!isSunday(day)) return null;
+  const pick = sql => db.prepare(sql).all(courseId);
+  let pool = pick('SELECT title, prompt, lang, starter, tests FROM practice_questions WHERE course_id = ? ORDER BY id');
+  if (!pool.length) pool = pick('SELECT title, prompt, lang, starter, tests FROM challenges WHERE course_id = ? ORDER BY day, id');
+  if (!pool.length) return null;
+  const q = pool[Math.floor(Date.parse(day) / 6048e5) % pool.length];
+  return { ...q, tests: JSON.parse(q.tests), day, done: !!db.prepare('SELECT 1 FROM sunday_subs WHERE user_id = ? AND day = ?').get(userId, day) };
+}
+app.get('/api/sunday', needStudent, wrap((req, res) => res.json({ challenge: req.ended ? null : sundayFor(req.user.id, req.batch.course_id) })));
+app.post('/api/sunday', needStudent, wrap((req, res) => {
+  const q = req.ended ? null : sundayFor(req.user.id, req.batch.course_id);
+  if (!q) return bad(res, 'There is no Sunday challenge right now', 403);
+  if (Number(req.body.total) !== q.tests.length) return bad(res, 'Test count mismatch. Reload the page.');
+  const solved = Number(req.body.passed) === q.tests.length;
+  if (solved) {
+    db.prepare('INSERT OR REPLACE INTO sunday_subs (user_id, day, code) VALUES (?,?,?)').run(req.user.id, q.day, String(req.body.code || '').slice(0, 20000));
+    touch(req.user.id);
+  }
+  res.json({ solved });
+}));
+
 app.post('/api/paste-blocked', needStudent, wrap((req, res) => {
   db.prepare('UPDATE users SET paste_blocks = paste_blocks + 1 WHERE id = ?').run(req.user.id);
   res.json({ ok: true });
@@ -635,7 +665,7 @@ A.get('/courses', wrap((req, res) => res.json(db.prepare(`SELECT c.*, (SELECT CO
 const courseView = id => {
   const c = db.prepare('SELECT * FROM courses WHERE id = ?').get(id);
   return c && {
-    course: c, chat: Syl.chatRequest(c.id), locked: courseHasWork(c.id), job: Syl.jobs.get(c.id) || null, ai: !!process.env.ANTHROPIC_API_KEY,
+    course: c, chat: Syl.chatRequest(c.id), locked: courseHasWork(c.id), lastWork: Syl.lastWorkDay(c.id), job: Syl.jobs.get(c.id) || null, ai: !!process.env.ANTHROPIC_API_KEY,
     // batches whose end date now falls before the last class: students would be locked out early
     short: db.prepare(`SELECT b.name, b.end_date, MAX(x.class_date) AS last FROM batches b JOIN batch_classes x ON x.batch_id = b.id
       WHERE b.course_id = ? AND b.end_date IS NOT NULL GROUP BY b.id HAVING MAX(x.class_date) > b.end_date`).all(c.id),
@@ -852,7 +882,12 @@ A.get('/students/:id', wrap((req, res) => {
   const assignments = db.prepare(`SELECT a.id, a.title, a.day, a.marks AS max, s.submitted_at, s.late, s.marks, s.link FROM assignments a LEFT JOIN assignment_subs s ON s.assignment_id = a.id AND s.user_id = ? WHERE a.course_id = ? ORDER BY a.day, a.id`).all(u.id, cid);
   const row = u.batch_id ? scores(u.batch_id).rows.find(r => r.id === u.id) || {} : {};
   const fin = db.prepare('SELECT score, max FROM quiz_subs WHERE user_id = ? AND day = ?').get(u.id, FD) || null;
-  res.json({ user: u, final: fin, finalMax: finalQs(cid).reduce((a, x) => a + x.marks, 0), days, projects, assignments, streak: streakInfo(u.id), xp: row.xp, level: row.level, rank: row.rank, total: row.total, chats: db.prepare("SELECT COUNT(*) c FROM chat_messages WHERE user_id = ? AND role = 'student'").get(u.id).c });
+  res.json({ user: u, final: fin, finalMax: finalQs(cid).reduce((a, x) => a + x.marks, 0), days, projects, assignments, streak: streakInfo(u.id), restoresLeft: restoresLeft(u.id), canRestore: restoresLeft(u.id) > 0 && missedDays(u.id).length > 0, xp: row.xp, level: row.level, rank: row.rank, total: row.total, chats: db.prepare("SELECT COUNT(*) c FROM chat_messages WHERE user_id = ? AND role = 'student'").get(u.id).c });
+}));
+A.post('/students/:id/restore-streak', wrap((req, res) => {
+  const id = Number(req.params.id);
+  if (!db.prepare("SELECT 1 FROM users WHERE id = ? AND role = 'student'").get(id)) return bad(res, 'Not found', 404);
+  try { res.json(restoreStreak(id)); } catch (e) { bad(res, e.message); }
 }));
 A.post('/students/:id/reset-password', wrap(async (req, res) => {
   const pw = STUDENT_PASSWORD;

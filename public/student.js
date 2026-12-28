@@ -36,6 +36,7 @@ function availabilityCard(av, withLink = true) {
 function rulesCard(fin) {
   const rules = [
     ['Daily streak', 'Do one activity every day: open a lesson, solve a coding or practice question, take a quiz, submit an assignment or ask Nex. <b>If you miss a day, your streak starts again from day 1.</b> Your best streak is still remembered.'],
+    ['Sunday challenge', 'There is no class on Sunday, so a coding challenge appears on your Home page. Pass all its tests to keep your streak going.'],
     ['No copy and paste', 'Type your code and answers yourself. Pasting is blocked, and your trainer can see how often it was tried.'],
     ['Lessons', 'A new day opens when your trainer releases it.'],
     ['Daily quiz', 'You can submit each quiz only once, so check your answers first.'],
@@ -65,6 +66,7 @@ async function renderDashboard() {
   ${fin && fin.startsAt && !fin.open && !fin.submitted ? `<div class="card news"><div class="eyebrow">${esc(fin.title)}</div><p>Scheduled for <b>${esc(new Date(fin.startsAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</b>. ${fin.count} questions, ${fin.minutes} minutes.</p><a class="btn ghost" href="#/final">See the countdown</a></div>` : ''}
   ${fin && (fin.open || fin.submitted) ? `<div class="card news"><div class="eyebrow">Final test</div>${fin.submitted ? `<p>You scored <b>${fin.score}/${fin.max}</b> in the final test.</p><a class="btn ghost" href="#/final">Review answers</a>` : `<p><b>The final test is open.</b> ${fin.count} questions, ${fin.minutes} minutes, one attempt.</p><a class="btn" href="#/final">${fin.started ? 'Continue the test' : 'Start the test'}</a>`}</div>` : ''}
   ${news.map(a => `<div class="card news"><div class="eyebrow">Announcement &middot; ${esc(fmtDate(a.created_at))}</div><p>${esc(a.text)}</p></div>`).join('')}
+  ${d.sunday ? `<div class="card news"><div class="eyebrow">Sunday coding challenge</div><p><b>${esc(d.sunday.title)}</b>: ${d.sunday.done ? 'done for today. Your streak is safe.' : 'solve it today to keep your streak going.'}</p><a class="btn ${d.sunday.done ? 'ghost' : ''}" href="#/sunday">${d.sunday.done ? 'View' : 'Solve now'}</a></div>` : ''}
   <div class="split"><div class="card" style="padding:0;margin:0"><div id="journey"><canvas></canvas>
     <div class="cap"><b>Your ${d.days.length}-day journey</b>Drag to spin &middot; click a day to open it</div>
     <div class="legend"><span><i style="background:#ff741f"></i>Done</span><span><i style="background:#6fc3ff"></i>Open</span><span><i style="background:#3a4f78"></i>Locked</span></div></div></div>

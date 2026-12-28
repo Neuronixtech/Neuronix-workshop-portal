@@ -80,6 +80,56 @@ function drawPractice() {
 }
 const pracQ = el => prac.data.questions.find(x => x.id == el.dataset.id);
 
+// ------------------------------------------------------------------ admin: restore a broken streak
+Object.assign(actions, {
+  async restorestreak(el) {
+    if (!confirm(`Restore the streak of ${el.dataset.name}? This uses 1 of their 5 restores.`)) return;
+    el.disabled = true;
+    try {
+      const r = await api(`/admin/students/${el.dataset.id}/restore-streak`, 'POST');
+      toast(`Restored ${r.days} missed day${r.days === 1 ? '' : 's'}. Streak is now ${r.streak}. ${r.left} restore${r.left === 1 ? '' : 's'} left.`); route();
+    } catch (e) { el.disabled = false; fail(e); }
+  },
+});
+
+// ------------------------------------------------------------------ student: Sunday coding challenge
+let sun = null;
+async function renderSunday() {
+  sun = (await api('/sunday')).challenge;
+  if (!sun) { view().innerHTML = '<h1>Sunday challenge</h1><div class="card muted">The Sunday challenge opens every Sunday.</div>'; return; }
+  view().innerHTML = `<h1>Sunday challenge</h1><p class="muted">Pass every test today to keep your streak going. It does not change your marks.</p>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(sun.title)}</h3>
+  <span><span class="chip">${sun.lang === 'python' ? 'Python' : 'JavaScript'}</span> <span class="chip ${sun.done ? 'ok' : 'warn'}" id="suns">${sun.done ? 'Done' : 'Not done'}</span></span></div>
+  <p>${esc(sun.prompt)}</p><textarea class="code" id="sunc" spellcheck="false">${esc(sun.starter)}</textarea>
+  <div class="row" style="margin-top:10px"><button data-act="sunrun" class="ghost">Run code</button><button data-act="suncheck">Check and save</button></div>
+  <div class="out" id="suno" hidden></div>
+  <div style="margin-top:10px" id="sunt">${sun.tests.map(t => `<div class="test"><span class="ic">&bull;</span><span>${esc(t[2] || t[0])}${t[2] ? '' : ' &rarr; ' + esc(t[1])}</span></div>`).join('')}</div></div>`;
+}
+Object.assign(actions, {
+  async sunrun(el) {
+    const out = $('#suno');
+    el.disabled = true; out.hidden = false; out.textContent = 'Running...';
+    const r = await runCode(sun.lang, 'run', $('#sunc').value);
+    out.textContent = r.error ? (r.output ? r.output + '\n' : '') + 'Error: ' + r.error : r.output || '(no output. Use print() or console.log() to see values.)';
+    el.disabled = false;
+  },
+  async suncheck(el) {
+    const out = $('#suno'), code = $('#sunc').value;
+    el.disabled = true; out.hidden = false; out.textContent = 'Checking...';
+    const r = await runCode(sun.lang, 'test', code, sun.tests);
+    el.disabled = false;
+    if (r.error) { out.textContent = 'Error: ' + r.error; return; }
+    out.hidden = !r.output; out.textContent = r.output || '';
+    const passed = r.results.filter(x => x.ok).length;
+    $('#sunt').innerHTML = sun.tests.map((t, i) => `<div class="test ${r.results[i].ok ? 'pass' : 'fail'}"><span class="ic">${r.results[i].ok ? '&#10003;' : '&#10007;'}</span><span>${esc(t[2] || t[0])} ${r.results[i].ok ? '' : `<br>expected ${esc(t[1])}, got ${esc(r.results[i].got)}`}</span></div>`).join('');
+    try {
+      const s = await api('/sunday', 'POST', { code, passed, total: sun.tests.length });
+      if (s.solved) { $('#suns').textContent = 'Done'; $('#suns').className = 'chip ok'; fx.confetti(); }
+      afterAction(); toast(s.solved ? 'All tests passed. Your streak is safe!' : `${passed} of ${sun.tests.length} tests passed. Pass them all to count today.`);
+    } catch (e) { fail(e); }
+  },
+});
+
 // ------------------------------------------------------------------ admin: settings
 const set = { tab: 'batches', general: null, practice: [], editing: null };
 async function adminSettings() {
@@ -307,13 +357,13 @@ function arrangeBody() {
     <p class="small muted" style="margin-bottom:0">Move days up or down, add or remove days, and change everything inside each day.</p></div>`;
   if (!arr.data || arr.data.course.id !== arr.id) return pick + '<p class="muted">Loading...</p>';
   if (arr.day) return dayForm(arr.day);
-  const { days, locked } = arr.data;
+  const { days, locked, lastWork } = arr.data;
   const move = (op, d, label, off) => `<button class="sm ghost" data-act="arrop" data-op="${op}" data-day="${d}" title="${op === 'up' ? 'Move up' : 'Move down'}" ${off || locked ? 'disabled' : ''}>${label}</button>`;
-  return `${pick}${locked ? '<div class="card"><b>Students have submitted work in this course.</b><p class="muted small" style="margin-bottom:0">You can still edit each day and add days at the end, but not move or remove days.</p></div>' : ''}
+  return `${pick}${locked ? '<div class="card"><b>Students have submitted work in this course.</b><p class="muted small" style="margin-bottom:0">You can edit any day and add days at the end. You can remove a day only if no student has work on it or on a later day. Days cannot be moved.</p></div>' : ''}
   <div class="card flat tableWrap"><table><tr><th>Day</th><th>Topic</th><th>Order</th><th></th></tr>
   ${days.map((d, i) => `<tr><td>${d.day}</td><td>${esc(d.title)}<div class="small muted">Quiz ${d.questions} &middot; Coding ${d.challenges} &middot; Assignments ${d.assignments}${d.lesson ? '' : ' &middot; no lesson yet'}</div></td>
     <td class="nowrap">${move('up', d.day, '&uarr;', i === 0)} ${move('down', d.day, '&darr;', i === days.length - 1)}</td>
-    <td class="nowrap"><button class="sm" data-act="arredit" data-day="${d.day}">Edit</button> <button class="sm danger" data-act="arrop" data-op="remove" data-day="${d.day}" ${locked ? 'disabled' : ''}>Remove</button></td></tr>`).join('')}</table></div>
+    <td class="nowrap"><button class="sm" data-act="arredit" data-day="${d.day}">Edit</button> <button class="sm danger" data-act="arrop" data-op="remove" data-day="${d.day}" ${locked && d.day <= lastWork ? 'disabled title="Students have work on this day or a later one"' : ''}>Remove</button></td></tr>`).join('')}</table></div>
   <button data-act="arrop" data-op="add">+ Add a day at the end</button>`;
 }
 function wireArrange() {

@@ -118,6 +118,29 @@ function fromTopics(text, n) {
 }
 
 // ---------- arranging by hand ----------
+// The last day any student has submitted something for (0 if none). Days after it can be removed safely.
+function lastWorkDay(courseId) {
+  const max = sql => db.prepare(sql).get(courseId).d || 0;
+  return Math.max(
+    max('SELECT MAX(c.day) d FROM challenge_subs s JOIN challenges c ON c.id = s.challenge_id WHERE c.course_id = ?'),
+    max('SELECT MAX(a.day) d FROM assignment_subs s JOIN assignments a ON a.id = s.assignment_id WHERE a.course_id = ?'),
+    max(`SELECT MAX(s.day) d FROM quiz_subs s JOIN users u ON u.id = s.user_id JOIN batches b ON b.id = u.batch_id WHERE b.course_id = ? AND s.day <> ${FINAL_DAY}`));
+}
+
+// Removes one day of a started course in place, so every other day keeps its ids and students' work.
+function removeDay(courseId, day, count) {
+  db.exec('BEGIN');
+  try {
+    db.prepare('DELETE FROM batch_due WHERE assignment_id IN (SELECT id FROM assignments WHERE course_id = ? AND day = ?)').run(courseId, day);
+    for (const t of ['challenges', 'questions', 'assignments', 'course_days']) db.prepare(`DELETE FROM ${t} WHERE course_id = ? AND day = ?`).run(courseId, day);
+    // later days move up one, in order, so no two days share a number
+    for (let d = day + 1; d <= count; d++)
+      for (const t of ['challenges', 'questions', 'assignments', 'course_days']) db.prepare(`UPDATE ${t} SET day = ? WHERE course_id = ? AND day = ?`).run(d - 1, courseId, d);
+    db.prepare('UPDATE courses SET duration = ? WHERE id = ?').run(count - 1, courseId);
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  syncBatches(courseId);
+}
 // Move, add or remove one day. Once students have submitted work, days can only be added at the end.
 function arrange(courseId, op, day) {
   const list = read(courseId), i = day - 1;
@@ -125,7 +148,13 @@ function arrange(courseId, op, day) {
     if (list.length >= MAX_DAYS) throw new Error(`A course can have at most ${MAX_DAYS} days`);
     return resize(courseId, list.length + 1);
   }
-  if (courseHasWork(courseId)) throw new Error('Students have already submitted work in this course, so days cannot be moved or removed. You can still edit them.');
+  if (courseHasWork(courseId)) {
+    if (op !== 'remove') throw new Error('Students have already submitted work in this course, so days cannot be moved. You can still edit them.');
+    if (!list[i]) throw new Error('No such day');
+    if (day <= lastWorkDay(courseId)) throw new Error('Students have submitted work on this day or a later one, so it cannot be removed.');
+    if (list.length <= MIN_DAYS) throw new Error(`A course needs at least ${MIN_DAYS} days`);
+    return removeDay(courseId, day, list.length);
+  }
   if (!list[i]) throw new Error('No such day');
   if (op === 'remove') {
     if (list.length <= MIN_DAYS) throw new Error(`A course needs at least ${MIN_DAYS} days`);
@@ -415,4 +444,5 @@ function startGeneration(courseId, n, about) {
     .catch(e => { console.error('Course generation failed:', e.message); job.state = 'failed'; job.error = e.message; });
 }
 
-module.exports = { MIN_DAYS, MAX_DAYS, days, clean, read, replace, fit, sized, arrange, readDay, saveDayTasks, resize, fromTopics, clear, chatRequest, importText, startGeneration, jobs };
+module.exports = {
+  lastWorkDay, MIN_DAYS, MAX_DAYS, days, clean, read, replace, fit, sized, arrange, readDay, saveDayTasks, resize, fromTopics, clear, chatRequest, importText, startGeneration, jobs };

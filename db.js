@@ -380,8 +380,42 @@ function maxScores(uptoDay, courseId) {
 }
 
 // ---------- streaks, XP, badges ----------
-function streakFromDates(list, today) {
-  const set = new Set(list);
+// Days an admin gave back keep the streak joined, but do not count as active days (no extra XP).
+db.exec(`CREATE TABLE IF NOT EXISTS streak_fills (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, PRIMARY KEY (user_id, day)
+);
+CREATE TABLE IF NOT EXISTS streak_restores (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
+const RESTORE_LIMIT = 5;
+const filledDays = userId => db.prepare('SELECT day FROM streak_fills WHERE user_id = ?').all(userId).map(r => r.day);
+const restoresLeft = userId => Math.max(0, RESTORE_LIMIT - db.prepare('SELECT COUNT(*) c FROM streak_restores WHERE user_id = ?').get(userId).c);
+// the missed days behind the most recent break: empty when there is nothing to restore
+function missedDays(userId) {
+  const set = new Set([...db.prepare('SELECT day FROM activity WHERE user_id = ?').all(userId).map(r => r.day), ...filledDays(userId)]);
+  const today = todayIST();
+  let d = set.has(today) ? today : addDays(today, -1);
+  while (set.has(d)) d = addDays(d, -1);
+  const before = [...set].filter(x => x < d).sort().pop();
+  const days = [];
+  if (before) for (let x = addDays(before, 1); x <= d; x = addDays(x, 1)) days.push(x);
+  return days;
+}
+function restoreStreak(userId) {
+  if (!restoresLeft(userId)) throw new Error(`All ${RESTORE_LIMIT} streak restores are used for this student`);
+  const days = missedDays(userId);
+  if (!days.length) throw new Error('There is no broken streak to restore');
+  const ins = db.prepare('INSERT OR IGNORE INTO streak_fills (user_id, day) VALUES (?, ?)');
+  db.exec('BEGIN');
+  try {
+    days.forEach(x => ins.run(userId, x));
+    db.prepare('INSERT INTO streak_restores (user_id) VALUES (?)').run(userId);
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  return { days: days.length, left: restoresLeft(userId), streak: streakInfo(userId).current };
+}
+function streakFromDates(list, today, filled = []) {
+  const set = new Set([...list, ...filled]), real = [...new Set(list)].sort();
   let cur = 0, d = set.has(today) ? today : addDays(today, -1);
   while (set.has(d)) { cur++; d = addDays(d, -1); }
   const sorted = [...set].sort();
@@ -389,11 +423,11 @@ function streakFromDates(list, today) {
   for (const x of sorted) { run = prev && addDays(prev, 1) === x ? run + 1 : 1; longest = Math.max(longest, run); prev = x; }
   const last14 = [];
   for (let i = 13; i >= 0; i--) { const dd = addDays(today, -i); last14.push({ date: dd, on: set.has(dd) }); }
-  return { current: cur, longest, activeDays: set.size, last: sorted[sorted.length - 1] || null, todayDone: set.has(today), last14 };
+  return { current: cur, longest, activeDays: real.length, last: real[real.length - 1] || null, todayDone: set.has(today), last14 };
 }
 function streakInfo(userId) {
   const rows = db.prepare('SELECT day FROM activity WHERE user_id = ?').all(userId);
-  return streakFromDates(rows.map(r => r.day), todayIST());
+  return streakFromDates(rows.map(r => r.day), todayIST(), filledDays(userId));
 }
 const touchStmt = db.prepare('INSERT INTO activity (user_id, day, hits) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET hits = hits + 1');
 function touch(userId) { touchStmt.run(userId, todayIST()); }
@@ -465,7 +499,8 @@ function studentScores({ engagement = false, batchId = null } = {}) {
     const today = todayIST(), by = new Map();
     db.prepare('SELECT user_id, day FROM activity').all().forEach(a => { if (!by.has(a.user_id)) by.set(a.user_id, []); by.get(a.user_id).push(a.day); });
     ranked.forEach(r => {
-      const s = streakFromDates(by.get(r.id) || [], today);
+      const s = streakFromDates(by.get(r.id) || [], today, filledDays(r.id));
+      r.restoresLeft = restoresLeft(r.id); r.canRestore = r.restoresLeft > 0 && missedDays(r.id).length > 0;
       r.streak = s.current; r.longest = s.longest; r.activeDays = s.activeDays; r.lastActive = s.last;
       r.xp = r.total + 10 * s.activeDays;
       r.level = levelFor(r.xp).name;
@@ -479,7 +514,7 @@ module.exports = {
   db, hashPassword, hashPasswordAsync, verifyPasswordAsync, verifyPassword: (pw, s) => { const [salt, hash] = String(s).split(':'); if (!salt || !hash) return false; const t = crypto.scryptSync(pw, salt, 64), r = Buffer.from(hash, 'hex'); return r.length === t.length && crypto.timingSafeEqual(r, t); },
   getSetting, setSetting, maxScores, studentScores,
   milestones: content.milestones, undertaking: content.undertaking, DATA_DIR,
-  todayIST, istNow, addDays, toMin, generateClassDates, unlockedDay, streakInfo, streakFromDates, touch,
+  todayIST, istNow, addDays, toMin, generateClassDates, unlockedDay, streakInfo, streakFromDates, touch, filledDays, restoresLeft, missedDays, restoreStreak,
   getBatch, firstBatch, batchState, fillBatch, courseTitle, plainName, getCourse, milestonesFor, courseHasWork, syncBatches, blankDays,
   levelFor, badgesFor, BADGES, FINAL_DAY: content.FINAL_DAY,
 };
