@@ -256,6 +256,18 @@ function drawDay() {
   if (tab === 'code') pane.innerHTML = challenges.length ? challenges.map(challengeCard).join('') : '<div class="card muted">There are no coding challenges for this day.</div>';
   if (tab === 'quiz') pane.innerHTML = quizCard(quiz);
 }
+// Messages for Run and Check, shared by day tasks, practice and the weekend challenge.
+const runText = r => r.error
+  ? (r.output ? r.output + '\n' : '') + 'Error: ' + r.error
+  : (r.output ? r.output + '\n\n' : '') + 'Your code ran without errors. Press "Check and save" to run the tests.';
+// Old pass/fail marks describe the old code, so a new run puts the list back to plain.
+const idleTests = tests => tests.map(t => `<div class="test"><span class="ic">&bull;</span><span>${esc(t[2] || t[0])}${t[2] ? '' : ' &rarr; ' + esc(t[1])}</span></div>`).join('');
+// Every test failing with the same error means the student's own code stops before any test can run.
+const crashText = results => {
+  const got = results[0] && results[0].got;
+  return /^\w*Error\b/.test(got || '') && results.every(x => !x.ok && x.got === got)
+    ? 'Your code has an error, so no test can pass:\n' + got + '\nCheck the spelling of names in your whole code, including any extra lines below your function.' : '';
+};
 function challengeCard(c) {
   const m = c.mine;
   return `<div class="card" id="ch${c.id}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(c.title)}</h3>
@@ -264,7 +276,7 @@ function challengeCard(c) {
   <textarea class="code" id="code${c.id}" spellcheck="false">${esc(m && m.code ? m.code : c.starter)}</textarea>
   <div class="row" style="margin-top:10px"><button data-act="run" data-id="${c.id}" class="ghost">Run code</button><button data-act="check" data-id="${c.id}">Check and save</button><button class="ghost" data-act="asknex" data-id="${c.id}">Ask Nex</button><span class="muted small" id="st${c.id}">${m ? `${m.attempts} attempt${m.attempts === 1 ? '' : 's'}` : ''}</span></div>
   <div class="out" id="out${c.id}" hidden></div>
-  <div style="margin-top:10px" id="tests${c.id}">${c.tests.map(t => `<div class="test"><span class="ic">&bull;</span><span>${esc(t[2] || t[0])}${t[2] ? '' : ' &rarr; ' + esc(t[1])}</span></div>`).join('')}</div></div>`;
+  <div style="margin-top:10px" id="tests${c.id}">${idleTests(c.tests)}</div></div>`;
 }
 function quizCard(q) {
   if (!q.questions.length) return '<div class="card muted">There is no quiz for this day.</div>';
@@ -428,7 +440,8 @@ const actions = {
     const c = dayState.data.challenges.find(x => x.id == el.dataset.id), out = $('#out' + c.id);
     el.disabled = true; out.hidden = false; out.textContent = 'Running...';
     const r = await runCode(c.lang, 'run', $('#code' + c.id).value);
-    out.textContent = r.error ? (r.output ? r.output + '\n' : '') + 'Error: ' + r.error : r.output || '(no output. Use print() or console.log() to see values.)';
+    out.textContent = runText(r);
+    $('#tests' + c.id).innerHTML = idleTests(c.tests);
     el.disabled = false;
   },
   async check(el) {
@@ -438,7 +451,8 @@ const actions = {
     const r = await runCode(c.lang, 'test', code, c.tests);
     el.disabled = false;
     if (r.error) { out.textContent = 'Error: ' + r.error; return; }
-    out.hidden = !r.output; out.textContent = r.output || '';
+    const crash = crashText(r.results);
+    out.hidden = !(r.output || crash); out.textContent = [crash, r.output].filter(Boolean).join('\n\n');
     const passed = r.results.filter(x => x.ok).length;
     $('#tests' + c.id).innerHTML = c.tests.map((t, i) => `<div class="test ${r.results[i].ok ? 'pass' : 'fail'}"><span class="ic">${r.results[i].ok ? '&#10003;' : '&#10007;'}</span><span>${esc(t[2] || t[0])} ${r.results[i].ok ? '' : `<br>expected ${esc(t[1])}, got ${esc(r.results[i].got)}`}</span></div>`).join('');
     try {

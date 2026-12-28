@@ -356,6 +356,57 @@ function fillBatch(b) {
     db.prepare('INSERT OR IGNORE INTO batch_due VALUES (?,?,?)').run(b.id, a.id, addDays(dates[Math.min(a.day, count) - 1], 1)));
 }
 
+// ---------- holidays ----------
+// Classes keep their order and move along the batch's own class weekdays, so a Monday to Friday
+// batch stays Monday to Friday. Deadlines and the batch end date move with them.
+const holidaysOf = bid => db.prepare('SELECT date FROM batch_holidays WHERE batch_id = ? ORDER BY date').all(bid).map(r => r.date);
+const datedClasses = bid => db.prepare('SELECT day, class_date FROM batch_classes WHERE batch_id = ? AND class_date IS NOT NULL ORDER BY day').all(bid);
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+function moveClasses(b, moved) { // moved: [{ day, from, to }]
+  const setDate = db.prepare('UPDATE batch_classes SET class_date = ? WHERE batch_id = ? AND day = ?');
+  for (const m of moved) {
+    setDate.run(m.to, b.id, m.day);
+    for (const a of db.prepare('SELECT d.assignment_id, d.due_date FROM batch_due d JOIN assignments a ON a.id = d.assignment_id WHERE d.batch_id = ? AND a.course_id = ? AND a.day = ? AND d.due_date IS NOT NULL').all(b.id, b.course_id, m.day))
+      db.prepare('UPDATE batch_due SET due_date = ? WHERE batch_id = ? AND assignment_id = ?').run(addDays(a.due_date, daysBetween(m.from, m.to)), b.id, a.assignment_id);
+  }
+}
+const lastDate = list => list.reduce((m, c) => (c.class_date > m ? c.class_date : m), '');
+function inTransaction(work) {
+  db.exec('BEGIN');
+  try { const out = work(); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+function addHoliday(b, date) {
+  if (date < todayIST()) throw new Error('Pick today or a later date');
+  const all = datedClasses(b.id);
+  const later = all.filter(c => c.class_date >= date);
+  if (!later.some(c => c.class_date === date)) throw new Error('There is no class on that date, so there is nothing to move');
+  const weekdays = new Set(all.map(c => new Date(c.class_date + 'T00:00:00Z').getUTCDay()));
+  const off = new Set([...holidaysOf(b.id), date]);
+  let next = addDays(lastDate(all), 1);
+  while (!weekdays.has(new Date(next + 'T00:00:00Z').getUTCDay()) || off.has(next)) next = addDays(next, 1);
+  const moved = later.map((c, i) => ({ day: c.day, from: c.class_date, to: i + 1 < later.length ? later[i + 1].class_date : next }));
+  return inTransaction(() => {
+    db.prepare('INSERT INTO batch_holidays VALUES (?,?)').run(b.id, date);
+    moveClasses(b, moved);
+    if (b.end_date) db.prepare('UPDATE batches SET end_date = ? WHERE id = ?').run(addDays(b.end_date, daysBetween(lastDate(all), next)), b.id);
+    return { moved: moved.length, last: next };
+  });
+}
+function removeHoliday(b, date) {
+  if (!holidaysOf(b.id).includes(date)) throw new Error('That date is not marked as a holiday');
+  if (date < todayIST()) throw new Error('A holiday that has passed cannot be removed');
+  const all = datedClasses(b.id);
+  const later = all.filter(c => c.class_date > date);
+  const moved = later.map((c, i) => ({ day: c.day, from: c.class_date, to: i ? later[i - 1].class_date : date }));
+  return inTransaction(() => {
+    db.prepare('DELETE FROM batch_holidays WHERE batch_id = ? AND date = ?').run(b.id, date);
+    moveClasses(b, moved);
+    const last = lastDate(datedClasses(b.id));
+    if (b.end_date && moved.length) db.prepare('UPDATE batches SET end_date = ? WHERE id = ?').run(addDays(b.end_date, daysBetween(lastDate(all), last)), b.id);
+    return { moved: moved.length, last };
+  });
+}
+
 // ---------- which day is open ----------
 function unlockedDay(b) {
   if (!b) return 1;
@@ -386,6 +437,9 @@ db.exec(`CREATE TABLE IF NOT EXISTS streak_fills (
 );
 CREATE TABLE IF NOT EXISTS streak_restores (
   id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS batch_holidays (
+  batch_id INTEGER NOT NULL REFERENCES batches(id) ON DELETE CASCADE, date TEXT NOT NULL, PRIMARY KEY (batch_id, date)
 )`);
 const RESTORE_LIMIT = 5;
 const filledDays = userId => db.prepare('SELECT day FROM streak_fills WHERE user_id = ?').all(userId).map(r => r.day);
@@ -515,6 +569,6 @@ module.exports = {
   getSetting, setSetting, maxScores, studentScores,
   milestones: content.milestones, undertaking: content.undertaking, DATA_DIR,
   todayIST, istNow, addDays, toMin, generateClassDates, unlockedDay, streakInfo, streakFromDates, touch, filledDays, restoresLeft, missedDays, restoreStreak,
-  getBatch, firstBatch, batchState, fillBatch, courseTitle, plainName, getCourse, milestonesFor, courseHasWork, syncBatches, blankDays,
+  getBatch, firstBatch, batchState, fillBatch, holidaysOf, addHoliday, removeHoliday, courseTitle, plainName, getCourse, milestonesFor, courseHasWork, syncBatches, blankDays,
   levelFor, badgesFor, BADGES, FINAL_DAY: content.FINAL_DAY,
 };

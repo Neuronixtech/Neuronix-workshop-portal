@@ -1,0 +1,3902 @@
+{
+ "days": [
+  {
+   "day": 2,
+   "track": "Python",
+   "title": "Conditions and loops",
+   "summary": "Make decisions with if and repeat work with for and while.",
+   "lesson": "<h3>What you will learn</h3><ul><li>if, elif and else</li><li>Comparison and logical operators</li><li>for loops with range()</li><li>while loops, break and continue</li></ul><h3>Example</h3><pre><code>for n in range(1, 6):\n    if n % 2 == 0:\n        print(n, \"even\")\n    else:\n        print(n, \"odd\")</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What does range(3) produce?",
+     "options": [
+      "3 only",
+      "1, 2, 3",
+      "0, 1, 2",
+      "0, 1, 2, 3"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Which keyword leaves a loop at once?",
+     "options": [
+      "continue",
+      "pass",
+      "stop",
+      "break"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "What is 5 > 3 and 2 > 4?",
+     "options": [
+      "True",
+      "False",
+      "An error",
+      "None"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Which keyword means \"otherwise, if\"?",
+     "options": [
+      "elsif",
+      "else if",
+      "elif",
+      "elseif"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Grade finder",
+     "prompt": "Write grade(m) that returns \"A\" for 75 or more, \"B\" for 60 or more, \"C\" for 35 or more, else \"F\".",
+     "lang": "python",
+     "starter": "def grade(m):\n    pass\n",
+     "tests": [
+      [
+       "grade(90)",
+       "'A'"
+      ],
+      [
+       "grade(60)",
+       "'B'"
+      ],
+      [
+       "grade(35)",
+       "'C'"
+      ],
+      [
+       "grade(12)",
+       "'F'"
+      ]
+     ]
+    },
+    {
+     "title": "Sum up to n",
+     "prompt": "Write total(n) that returns 1 + 2 + ... + n using a loop.",
+     "lang": "python",
+     "starter": "def total(n):\n    pass\n",
+     "tests": [
+      [
+       "total(1)",
+       "1"
+      ],
+      [
+       "total(10)",
+       "55"
+      ],
+      [
+       "total(100)",
+       "5050"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 3,
+   "track": "Python",
+   "title": "Loop practice and patterns",
+   "summary": "Build logic with nested loops and counters.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Counters and accumulators</li><li>Nested loops</li><li>Finding digits with // and %</li><li>Printing patterns</li></ul><h3>Example</h3><pre><code>n = 4\nfor i in range(1, n + 1):\n    print(\"*\" * i)</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What is 17 % 5?",
+     "options": [
+      "3.4",
+      "2",
+      "3",
+      "12"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "What is 17 // 5?",
+     "options": [
+      "2",
+      "4",
+      "3",
+      "3.4"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "How many times does the inner line run in two nested range(3) loops?",
+     "options": [
+      "6",
+      "27",
+      "3",
+      "9"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "What does \"ab\" * 3 give?",
+     "options": [
+      "An error",
+      "ababab",
+      "aaabbb",
+      "ab3"
+     ],
+     "answer": 1
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Digit sum",
+     "prompt": "Write digit_sum(n) that returns the sum of the digits of a positive number.",
+     "lang": "python",
+     "starter": "def digit_sum(n):\n    pass\n",
+     "tests": [
+      [
+       "digit_sum(5)",
+       "5"
+      ],
+      [
+       "digit_sum(123)",
+       "6"
+      ],
+      [
+       "digit_sum(9999)",
+       "36"
+      ]
+     ]
+    },
+    {
+     "title": "Star triangle",
+     "prompt": "Write triangle(n) that returns a list of strings: one star, two stars, up to n stars.",
+     "lang": "python",
+     "starter": "def triangle(n):\n    pass\n",
+     "tests": [
+      [
+       "triangle(1)",
+       "['*']"
+      ],
+      [
+       "triangle(3)",
+       "['*', '**', '***']"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Number patterns",
+    "description": "Write programs that print a star pyramid and a multiplication table. Push them to GitHub and paste the link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 4,
+   "track": "Python",
+   "title": "Functions",
+   "summary": "Write reusable code with parameters and return values.",
+   "lesson": "<h3>What you will learn</h3><ul><li>def and return</li><li>Positional and keyword arguments</li><li>Default values</li><li>Local and global scope</li></ul><h3>Example</h3><pre><code>def area(length, width=1):\n    return length * width\n\nprint(area(5, width=3))</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What does a function return if it has no return statement?",
+     "options": [
+      "0",
+      "False",
+      "None",
+      "An error"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Which keyword defines a function?",
+     "options": [
+      "func",
+      "define",
+      "function",
+      "def"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "In def f(a, b=2), what is b?",
+     "options": [
+      "A return value",
+      "A default parameter",
+      "A global variable",
+      "A required argument"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Where does a variable created inside a function exist?",
+     "options": [
+      "Only after it returns",
+      "Everywhere",
+      "In all files",
+      "Only inside that function"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Power",
+     "prompt": "Write power(base, exp=2) that returns base raised to exp.",
+     "lang": "python",
+     "starter": "def power(base, exp=2):\n    pass\n",
+     "tests": [
+      [
+       "power(3)",
+       "9"
+      ],
+      [
+       "power(2, 5)",
+       "32"
+      ],
+      [
+       "power(7, 0)",
+       "1"
+      ]
+     ]
+    },
+    {
+     "title": "Prime check",
+     "prompt": "Write is_prime(n) that returns True if n is a prime number.",
+     "lang": "python",
+     "starter": "def is_prime(n):\n    pass\n",
+     "tests": [
+      [
+       "is_prime(2)",
+       "True"
+      ],
+      [
+       "is_prime(9)",
+       "False"
+      ],
+      [
+       "is_prime(29)",
+       "True"
+      ],
+      [
+       "is_prime(1)",
+       "False"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 5,
+   "track": "Python",
+   "title": "Strings",
+   "summary": "Read, slice and change text.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Indexing and slicing</li><li>upper, lower, strip, split, join</li><li>f-strings</li><li>Strings cannot be changed in place</li></ul><h3>Example</h3><pre><code>s = \"Neuronix\"\nprint(s[0], s[-1], s[:4], s[::-1])</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What is \"python\"[1:4]?",
+     "options": [
+      "tho",
+      "ytho",
+      "yth",
+      "pyt"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "What does \" hi \".strip() give?",
+     "options": [
+      "HI",
+      "An error",
+      "hi with no spaces around it",
+      "A list"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "What does \"a,b\".split(\",\") return?",
+     "options": [
+      "\"a b\"",
+      "2",
+      "(\"a,b\")",
+      "[\"a\", \"b\"]"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "What is \"abc\"[::-1]?",
+     "options": [
+      "cba",
+      "abc",
+      "c",
+      "An error"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Palindrome",
+     "prompt": "Write is_palindrome(s) that returns True if s reads the same both ways, ignoring case and spaces.",
+     "lang": "python",
+     "starter": "def is_palindrome(s):\n    pass\n",
+     "tests": [
+      [
+       "is_palindrome(\"Madam\")",
+       "True"
+      ],
+      [
+       "is_palindrome(\"nurses run\")",
+       "True"
+      ],
+      [
+       "is_palindrome(\"python\")",
+       "False"
+      ]
+     ]
+    },
+    {
+     "title": "Initials",
+     "prompt": "Write initials(name) that returns the first letter of each word in capitals.",
+     "lang": "python",
+     "starter": "def initials(name):\n    pass\n",
+     "tests": [
+      [
+       "initials(\"asha patil\")",
+       "'AP'"
+      ],
+      [
+       "initials(\"Mohammad Rihan Khan\")",
+       "'MRK'"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Text analyser",
+    "description": "Count words, vowels and the longest word in a paragraph. Paste the GitHub link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 6,
+   "track": "Python",
+   "title": "Lists and tuples",
+   "summary": "Store many values in order.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Creating and indexing lists</li><li>append, insert, remove, pop</li><li>Slicing and looping</li><li>Tuples cannot be changed</li></ul><h3>Example</h3><pre><code>marks = [70, 85, 60]\nmarks.append(90)\nprint(sorted(marks), max(marks), len(marks))</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which method adds an item at the end of a list?",
+     "options": [
+      "append",
+      "insert_end",
+      "add",
+      "push"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Which of these cannot be changed after creation?",
+     "options": [
+      "set",
+      "tuple",
+      "list",
+      "dict"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "What is [1, 2, 3][-1]?",
+     "options": [
+      "An error",
+      "3",
+      "-1",
+      "1"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "What does len([[1, 2], [3]]) return?",
+     "options": [
+      "4",
+      "3",
+      "1",
+      "2"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Largest",
+     "prompt": "Write largest(nums) that returns the biggest number without using max().",
+     "lang": "python",
+     "starter": "def largest(nums):\n    pass\n",
+     "tests": [
+      [
+       "largest([3, 9, 2])",
+       "9"
+      ],
+      [
+       "largest([-5, -2, -9])",
+       "-2"
+      ]
+     ]
+    },
+    {
+     "title": "Remove duplicates",
+     "prompt": "Write unique(items) that returns a list without repeats, keeping the order.",
+     "lang": "python",
+     "starter": "def unique(items):\n    pass\n",
+     "tests": [
+      [
+       "unique([1, 2, 1, 3, 2])",
+       "[1, 2, 3]"
+      ],
+      [
+       "unique([])",
+       "[]"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 7,
+   "track": "Python",
+   "title": "Dictionaries and sets",
+   "summary": "Look values up by key and work with unique items.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Keys and values</li><li>get, items, keys</li><li>Counting with a dictionary</li><li>Set union and intersection</li></ul><h3>Example</h3><pre><code>count = {}\nfor ch in \"banana\":\n    count[ch] = count.get(ch, 0) + 1\nprint(count)</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What does d.get(\"x\", 0) return if \"x\" is missing?",
+     "options": [
+      "0",
+      "An error",
+      "None",
+      "\"x\""
+     ],
+     "answer": 0
+    },
+    {
+     "text": "What does a set remove automatically?",
+     "options": [
+      "Numbers",
+      "Duplicate values",
+      "Order errors",
+      "Text"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Which gives items in both sets a and b?",
+     "options": [
+      "a + b",
+      "a | b",
+      "a - b",
+      "a & b"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Which can be a dictionary key?",
+     "options": [
+      "A dictionary",
+      "A string",
+      "A set",
+      "A list"
+     ],
+     "answer": 1
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Character count",
+     "prompt": "Write char_count(s) that returns a dictionary of each character and how often it appears.",
+     "lang": "python",
+     "starter": "def char_count(s):\n    pass\n",
+     "tests": [
+      [
+       "char_count(\"aab\")",
+       "{'a': 2, 'b': 1}"
+      ],
+      [
+       "char_count(\"\")",
+       "{}"
+      ]
+     ]
+    },
+    {
+     "title": "Common items",
+     "prompt": "Write common(a, b) that returns a sorted list of values present in both lists.",
+     "lang": "python",
+     "starter": "def common(a, b):\n    pass\n",
+     "tests": [
+      [
+       "common([1, 2, 3], [3, 2, 5])",
+       "[2, 3]"
+      ],
+      [
+       "common([1], [2])",
+       "[]"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Student marks book",
+    "description": "Store marks in a dictionary and print the average, topper and pass list. Paste the GitHub link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 8,
+   "track": "Python",
+   "title": "Comprehensions, lambda and sorting",
+   "summary": "Write short, clear data transformations.",
+   "lesson": "<h3>What you will learn</h3><ul><li>List and dictionary comprehensions</li><li>lambda functions</li><li>sorted() with key</li><li>map and filter</li></ul><h3>Example</h3><pre><code>squares = [n * n for n in range(6) if n % 2]\nstudents = [(\"Ravi\", 72), (\"Asha\", 88)]\nprint(squares, sorted(students, key=lambda s: -s[1]))</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What is [x * 2 for x in [1, 2]]?",
+     "options": [
+      "[1, 4]",
+      "[2, 4]",
+      "[1, 2, 1, 2]",
+      "(2, 4)"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "What is a lambda?",
+     "options": [
+      "A module",
+      "A loop",
+      "A data type for text",
+      "A small function without a name"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "What does filter() keep?",
+     "options": [
+      "Items where the function returns True",
+      "All items",
+      "Only the first item",
+      "Only numbers"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Which sorts a list of words by length?",
+     "options": [
+      "sorted(w, key=len)",
+      "sorted(w, len)",
+      "w.length()",
+      "sort(w by len)"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Even squares",
+     "prompt": "Write even_squares(n) that returns squares of even numbers from 1 to n.",
+     "lang": "python",
+     "starter": "def even_squares(n):\n    pass\n",
+     "tests": [
+      [
+       "even_squares(6)",
+       "[4, 16, 36]"
+      ],
+      [
+       "even_squares(1)",
+       "[]"
+      ]
+     ]
+    },
+    {
+     "title": "Sort by marks",
+     "prompt": "Write toppers(pairs) where pairs is a list of (name, marks). Return names from highest to lowest marks.",
+     "lang": "python",
+     "starter": "def toppers(pairs):\n    pass\n",
+     "tests": [
+      [
+       "toppers([(\"A\", 50), (\"B\", 90), (\"C\", 70)])",
+       "['B', 'C', 'A']"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 9,
+   "track": "Python",
+   "title": "Errors and exceptions",
+   "summary": "Handle problems without crashing.",
+   "lesson": "<h3>What you will learn</h3><ul><li>try, except, else, finally</li><li>Common errors: ValueError, KeyError, ZeroDivisionError</li><li>raise</li><li>Reading a traceback</li></ul><h3>Example</h3><pre><code>try:\n    n = int(\"abc\")\nexcept ValueError:\n    print(\"Not a number\")\nfinally:\n    print(\"done\")</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which block always runs?",
+     "options": [
+      "else",
+      "except",
+      "try",
+      "finally"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "What error does int(\"abc\") raise?",
+     "options": [
+      "TypeError",
+      "ValueError",
+      "KeyError",
+      "NameError"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "How do you raise your own error?",
+     "options": [
+      "except ValueError",
+      "throw \"msg\"",
+      "error(\"msg\")",
+      "raise ValueError(\"msg\")"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "When does the else block of try run?",
+     "options": [
+      "When no error happened",
+      "Always",
+      "When an error happened",
+      "Never"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Safe divide",
+     "prompt": "Write safe_div(a, b) that returns a / b, or None when b is 0.",
+     "lang": "python",
+     "starter": "def safe_div(a, b):\n    pass\n",
+     "tests": [
+      [
+       "safe_div(10, 4)",
+       "2.5"
+      ],
+      [
+       "safe_div(5, 0)",
+       "None"
+      ]
+     ]
+    },
+    {
+     "title": "To number",
+     "prompt": "Write to_int(s) that returns the number in the text, or -1 if it is not a number.",
+     "lang": "python",
+     "starter": "def to_int(s):\n    pass\n",
+     "tests": [
+      [
+       "to_int(\"42\")",
+       "42"
+      ],
+      [
+       "to_int(\"x1\")",
+       "-1"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 10,
+   "track": "Python",
+   "title": "Files, CSV and JSON",
+   "summary": "Save and load data.",
+   "lesson": "<h3>What you will learn</h3><ul><li>open() with a with block</li><li>Read and write modes</li><li>The csv module</li><li>json.dumps and json.loads</li></ul><h3>Example</h3><pre><code>import json\nwith open(\"s.json\", \"w\") as f:\n    json.dump({\"name\": \"Asha\"}, f)</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What does the with block do for a file?",
+     "options": [
+      "Makes it read only",
+      "Deletes it",
+      "Closes it automatically",
+      "Encrypts it"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Which mode adds to the end of a file?",
+     "options": [
+      "w",
+      "x",
+      "a",
+      "r"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "What does json.loads do?",
+     "options": [
+      "Writes a file",
+      "Downloads JSON",
+      "Turns JSON text into Python data",
+      "Deletes keys"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "CSV stands for",
+     "options": [
+      "Computer stored values",
+      "Code save version",
+      "Comma separated values",
+      "Common script values"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "CSV line",
+     "prompt": "Write parse_row(line) that splits a comma separated line and strips spaces.",
+     "lang": "python",
+     "starter": "def parse_row(line):\n    pass\n",
+     "tests": [
+      [
+       "parse_row(\"Asha, CSE , 88\")",
+       "['Asha', 'CSE', '88']"
+      ],
+      [
+       "parse_row(\"a\")",
+       "['a']"
+      ]
+     ]
+    },
+    {
+     "title": "Read JSON",
+     "prompt": "Write get_name(text) that reads JSON text and returns the \"name\" value.",
+     "lang": "python",
+     "starter": "import json\ndef get_name(text):\n    pass\n",
+     "tests": [
+      [
+       "get_name('{\"name\": \"Ravi\", \"age\": 20}')",
+       "'Ravi'"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Expense tracker",
+    "description": "Make a program that saves expenses to a CSV file and shows the total. Paste the GitHub link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 11,
+   "track": "Python",
+   "title": "Object oriented programming",
+   "summary": "Model real things with classes and objects.",
+   "lesson": "<h3>What you will learn</h3><ul><li>class and object</li><li>__init__ and self</li><li>Attributes and methods</li><li>__str__</li></ul><h3>Example</h3><pre><code>class Student:\n    def __init__(self, name):\n        self.name = name\n    def hello(self):\n        return \"Hi \" + self.name</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What is self?",
+     "options": [
+      "The current object",
+      "A keyword for loops",
+      "The class file",
+      "The parent module"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Which method runs when an object is created?",
+     "options": [
+      "start",
+      "__new_object__",
+      "create",
+      "__init__"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "A class is",
+     "options": [
+      "A blueprint for objects",
+      "A single value",
+      "A kind of loop",
+      "A file type"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "How do you call method go on object c?",
+     "options": [
+      "c.go()",
+      "c->go",
+      "call c go",
+      "go.c()"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Rectangle",
+     "prompt": "Make a class Rect(w, h) with a method area().",
+     "lang": "python",
+     "starter": "class Rect:\n    def __init__(self, w, h):\n        pass\n    def area(self):\n        pass\n",
+     "tests": [
+      [
+       "Rect(3, 4).area()",
+       "12"
+      ],
+      [
+       "Rect(5, 0).area()",
+       "0"
+      ]
+     ]
+    },
+    {
+     "title": "Bank account",
+     "prompt": "Make a class Account with balance 0, deposit(x) and withdraw(x). Both return the balance; withdraw does nothing if x is more than the balance.",
+     "lang": "python",
+     "starter": "class Account:\n    def __init__(self):\n        pass\n    def deposit(self, x):\n        pass\n    def withdraw(self, x):\n        pass\n",
+     "tests": [
+      [
+       "Account().deposit(500)",
+       "500"
+      ],
+      [
+       "Account().withdraw(10)",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 12,
+   "track": "Python",
+   "title": "Inheritance and polymorphism",
+   "summary": "Reuse and extend classes.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Parent and child classes</li><li>super()</li><li>Overriding methods</li><li>Encapsulation with _names</li></ul><h3>Example</h3><pre><code>class Animal:\n    def sound(self):\n        return \"...\"\nclass Dog(Animal):\n    def sound(self):\n        return \"Woof\"</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What does super() give access to?",
+     "options": [
+      "The parent class",
+      "Global variables",
+      "The child class",
+      "The next file"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Redefining a parent method in a child is called",
+     "options": [
+      "Casting",
+      "Importing",
+      "Overriding",
+      "Overloading a file"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "How do you make Dog inherit Animal?",
+     "options": [
+      "Dog = Animal",
+      "class Dog extends Animal",
+      "class Dog(Animal):",
+      "class Dog : Animal"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "A name starting with _ means",
+     "options": [
+      "A constant number",
+      "A module",
+      "Meant for internal use",
+      "Deleted"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Shapes",
+     "prompt": "Make class Square(side) that inherits from Shape and overrides area(). Shape.area() returns 0.",
+     "lang": "python",
+     "starter": "class Shape:\n    def area(self):\n        pass\nclass Square(Shape):\n    def __init__(self, side):\n        pass\n    def area(self):\n        pass\n",
+     "tests": [
+      [
+       "Shape().area()",
+       "0"
+      ],
+      [
+       "Square(4).area()",
+       "16"
+      ],
+      [
+       "isinstance(Square(1), Shape)",
+       "True"
+      ]
+     ]
+    },
+    {
+     "title": "Greetings",
+     "prompt": "Make class Person(name) with greet() returning \"Hi NAME\", and Teacher(Person) whose greet() adds \", I teach\".",
+     "lang": "python",
+     "starter": "class Person:\n    def __init__(self, name):\n        pass\n    def greet(self):\n        pass\nclass Teacher(Person):\n    def greet(self):\n        pass\n",
+     "tests": [
+      [
+       "Person(\"Ravi\").greet()",
+       "'Hi Ravi'"
+      ],
+      [
+       "Teacher(\"Asha\").greet()",
+       "'Hi Asha, I teach'"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Library system",
+    "description": "Build Book, Member and Library classes with issue and return. Paste the GitHub link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 13,
+   "track": "Python",
+   "title": "Modules, pip and virtual environments",
+   "summary": "Organise code and use libraries.",
+   "lesson": "<h3>What you will learn</h3><ul><li>import and from</li><li>math, random, datetime</li><li>pip install</li><li>venv and requirements.txt</li></ul><h3>Example</h3><pre><code>import math\nfrom datetime import date\nprint(math.sqrt(49), date.today())</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which command installs a package?",
+     "options": [
+      "pip install name",
+      "npm add name",
+      "import install",
+      "python get name"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Why use a virtual environment?",
+     "options": [
+      "To hide code",
+      "To make Python faster",
+      "To create websites",
+      "To keep each project's packages separate"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Which file lists project packages?",
+     "options": [
+      "requirements.txt",
+      "packages.py",
+      "setup.log",
+      "list.md"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "How do you import only sqrt?",
+     "options": [
+      "include sqrt",
+      "from math import sqrt",
+      "math import sqrt",
+      "import sqrt"
+     ],
+     "answer": 1
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Circle area",
+     "prompt": "Using the math module, write area(r) rounded to 2 decimals.",
+     "lang": "python",
+     "starter": "import math\ndef area(r):\n    pass\n",
+     "tests": [
+      [
+       "area(1)",
+       "3.14"
+      ],
+      [
+       "area(3)",
+       "28.27"
+      ]
+     ]
+    },
+    {
+     "title": "Days between",
+     "prompt": "Write days_between(a, b) for two dates given as \"YYYY-MM-DD\".",
+     "lang": "python",
+     "starter": "from datetime import date\ndef days_between(a, b):\n    pass\n",
+     "tests": [
+      [
+       "days_between(\"2026-12-28\", \"2027-01-01\")",
+       "4"
+      ],
+      [
+       "days_between(\"2027-01-01\", \"2027-02-26\")",
+       "56"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 14,
+   "track": "Python",
+   "title": "Git and GitHub",
+   "summary": "Track changes and share your code.",
+   "lesson": "<h3>What you will learn</h3><ul><li>init, add, commit</li><li>status and log</li><li>push and pull</li><li>Branches, README and .gitignore</li></ul><h3>Example</h3><pre><code>git init\ngit add .\ngit commit -m \"First version\"\ngit push origin main</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which command saves a snapshot?",
+     "options": [
+      "git commit",
+      "git add",
+      "git push",
+      "git init"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "What does git add do?",
+     "options": [
+      "Stages changes for the next commit",
+      "Creates a repository",
+      "Uploads to GitHub",
+      "Deletes files"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Which command uploads commits?",
+     "options": [
+      "git clone",
+      "git log",
+      "git pull",
+      "git push"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "What is .gitignore for?",
+     "options": [
+      "Deleting history",
+      "Storing passwords",
+      "Naming branches",
+      "Listing files Git should not track"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Commit message check",
+     "prompt": "Write ok_message(m) that returns True if the message has at least 10 characters after trimming spaces.",
+     "lang": "python",
+     "starter": "def ok_message(m):\n    pass\n",
+     "tests": [
+      [
+       "ok_message(\"fix\")",
+       "False"
+      ],
+      [
+       "ok_message(\"Add login page\")",
+       "True"
+      ]
+     ]
+    },
+    {
+     "title": "Ignored files",
+     "prompt": "Write tracked(files) that returns the files that do not end with \".log\" or \".env\".",
+     "lang": "python",
+     "starter": "def tracked(files):\n    pass\n",
+     "tests": [
+      [
+       "tracked([\"app.py\", \"x.log\", \".env\", \"README.md\"])",
+       "['app.py', 'README.md']"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Your first repository",
+    "description": "Create a GitHub repository with a README and at least three commits. Paste the link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 15,
+   "track": "Python",
+   "title": "NumPy and Pandas",
+   "summary": "Work with tables of data.",
+   "lesson": "<h3>What you will learn</h3><ul><li>NumPy arrays</li><li>Series and DataFrame</li><li>read_csv, head, describe</li><li>Filtering and groupby</li></ul><h3>Example</h3><pre><code>import pandas as pd\ndf = pd.read_csv(\"marks.csv\")\nprint(df[df.marks &gt; 60].groupby(\"branch\").marks.mean())</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "A DataFrame is",
+     "options": [
+      "A loop",
+      "A table with rows and columns",
+      "A web page",
+      "A single number"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Which reads a CSV file?",
+     "options": [
+      "np.csv",
+      "pd.load_table_file",
+      "pd.open",
+      "pd.read_csv"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "What does df.head() show?",
+     "options": [
+      "The column types only",
+      "The last row",
+      "The file name",
+      "The first rows"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "NumPy arrays are faster than lists for",
+     "options": [
+      "Printing text",
+      "Making classes",
+      "Reading web pages",
+      "Numeric calculations"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Column mean",
+     "prompt": "Write mean(rows, key) for a list of dictionaries. Return the average of that key.",
+     "lang": "python",
+     "starter": "def mean(rows, key):\n    pass\n",
+     "tests": [
+      [
+       "mean([{\"m\": 50}, {\"m\": 70}], \"m\")",
+       "60.0"
+      ]
+     ]
+    },
+    {
+     "title": "Group totals",
+     "prompt": "Write group_sum(pairs) for (branch, marks) pairs. Return a dictionary of totals.",
+     "lang": "python",
+     "starter": "def group_sum(pairs):\n    pass\n",
+     "tests": [
+      [
+       "group_sum([(\"CSE\", 5), (\"ECE\", 3), (\"CSE\", 2)])",
+       "{'CSE': 7, 'ECE': 3}"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 16,
+   "track": "Python",
+   "title": "Project day: Python data-cleaning tool",
+   "summary": "Build a tool that cleans data and makes a report.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Read a messy CSV</li><li>Remove blanks and duplicates</li><li>Write a summary report</li><li>Push to GitHub with a README</li></ul><h3>Example</h3><pre><code>rows = [r.strip() for r in open(\"data.csv\") if r.strip()]\nprint(len(rows), \"clean rows\")</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What should you do first with a new dataset?",
+     "options": [
+      "Train a model",
+      "Delete it",
+      "Publish it",
+      "Look at it and find problems"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "A duplicate row is",
+     "options": [
+      "A row that appears more than once",
+      "A wrong type",
+      "A column name",
+      "An empty file"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "What belongs in a README?",
+     "options": [
+      "What the project does and how to run it",
+      "Your passwords",
+      "The whole code",
+      "Only your name"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Why keep the original data file?",
+     "options": [
+      "To waste space",
+      "It is required by Python",
+      "So you can redo the cleaning",
+      "To hide errors"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Clean names",
+     "prompt": "Write clean(names): trim spaces, use Title Case, drop blanks and duplicates, keep order.",
+     "lang": "python",
+     "starter": "def clean(names):\n    pass\n",
+     "tests": [
+      [
+       "clean([\" asha \", \"RAVI\", \"\", \"Asha\"])",
+       "['Asha', 'Ravi']"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 17,
+   "track": "Full Stack",
+   "title": "HTML5",
+   "summary": "Structure a web page.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Page skeleton</li><li>Headings, links, images, lists</li><li>Forms and inputs</li><li>Semantic tags: header, nav, main, footer</li></ul><h3>Example</h3><pre><code>&lt;main&gt;\n  &lt;h1&gt;My page&lt;/h1&gt;\n  &lt;a href=\"https://example.com\"&gt;A link&lt;/a&gt;\n  &lt;img src=\"me.jpg\" alt=\"My photo\"&gt;\n&lt;/main&gt;</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which tag makes a link?",
+     "options": [
+      "<a>",
+      "<href>",
+      "<link>",
+      "<url>"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "What is alt on an image for?",
+     "options": [
+      "Its colour",
+      "Text describing it",
+      "Its size",
+      "Its file name"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Which tag holds the main content?",
+     "options": [
+      "<content>",
+      "<body-main>",
+      "<main>",
+      "<div-main>"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Which input type hides typed text?",
+     "options": [
+      "text",
+      "password",
+      "hidden",
+      "secret"
+     ],
+     "answer": 1
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Make a list",
+     "prompt": "Write toList(items) in JavaScript that returns an HTML list: <ul><li>a</li></ul>.",
+     "lang": "javascript",
+     "starter": "function toList(items){\n  // your code\n}\n",
+     "tests": [
+      [
+       "toList([\"a\",\"b\"])",
+       "\"<ul><li>a</li><li>b</li></ul>\""
+      ],
+      [
+       "toList([])",
+       "\"<ul></ul>\""
+      ]
+     ]
+    },
+    {
+     "title": "Make a link",
+     "prompt": "Write link(url, text) that returns an <a> tag with that href and text.",
+     "lang": "javascript",
+     "starter": "function link(url, text){\n  // your code\n}\n",
+     "tests": [
+      [
+       "link(\"https://example.com\",\"Go\")",
+       "\"<a href=\\\"https://example.com\\\">Go</a>\""
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Profile page",
+    "description": "Build a page about yourself using semantic HTML and a form. Paste the GitHub or live link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 18,
+   "track": "Full Stack",
+   "title": "CSS3",
+   "summary": "Style your pages.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Selectors, class and id</li><li>The box model</li><li>Colours and fonts</li><li>Hover and transitions</li></ul><h3>Example</h3><pre><code>.card {\n  padding: 16px;\n  border: 1px solid #ddd;\n  border-radius: 8px;\n}\n.card:hover { border-color: orange; }</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "How do you select class \"box\"?",
+     "options": [
+      "box",
+      "#box",
+      "*box",
+      ".box"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Which is inside the border?",
+     "options": [
+      "gap outside",
+      "padding",
+      "outline offset",
+      "margin"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Which property changes text colour?",
+     "options": [
+      "font-color",
+      "color",
+      "foreground",
+      "text-style"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Which selects the element with id \"top\"?",
+     "options": [
+      "#top",
+      ".top",
+      "@top",
+      "top()"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Box width",
+     "prompt": "Write boxWidth(content, padding, border) that returns the total width; padding and border apply on both sides.",
+     "lang": "javascript",
+     "starter": "function boxWidth(c, p, b){\n  // your code\n}\n",
+     "tests": [
+      [
+       "boxWidth(100,10,1)",
+       "122"
+      ],
+      [
+       "boxWidth(0,0,0)",
+       "0"
+      ]
+     ]
+    },
+    {
+     "title": "Hex colour",
+     "prompt": "Write toHex(r, g, b) that returns a colour such as \"#ff0000\".",
+     "lang": "javascript",
+     "starter": "function toHex(r, g, b){\n  // your code\n}\n",
+     "tests": [
+      [
+       "toHex(255,0,0)",
+       "\"#ff0000\""
+      ],
+      [
+       "toHex(0,128,15)",
+       "\"#00800f\""
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 19,
+   "track": "Full Stack",
+   "title": "Responsive layouts",
+   "summary": "Make pages fit phones and laptops.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Viewport meta tag</li><li>Flexbox</li><li>CSS Grid</li><li>Media queries</li></ul><h3>Example</h3><pre><code>.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }\n@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which property starts a flex layout?",
+     "options": [
+      "flex: on",
+      "display: flex",
+      "position: flex",
+      "layout: flex"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "A media query is used to",
+     "options": [
+      "Load videos",
+      "Apply styles for certain screen sizes",
+      "Play sound",
+      "Query a database"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "What does 1fr mean in grid?",
+     "options": [
+      "One frame",
+      "One percent",
+      "One share of the free space",
+      "One pixel"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Which centres flex items on the main axis?",
+     "options": [
+      "float: center",
+      "margin: flex",
+      "justify-content: center",
+      "align-text: middle"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Columns for width",
+     "prompt": "Write columns(w): 1 below 600, 2 below 1000, else 3.",
+     "lang": "javascript",
+     "starter": "function columns(w){\n  // your code\n}\n",
+     "tests": [
+      [
+       "columns(375)",
+       "1"
+      ],
+      [
+       "columns(800)",
+       "2"
+      ],
+      [
+       "columns(1440)",
+       "3"
+      ]
+     ]
+    },
+    {
+     "title": "Rows needed",
+     "prompt": "Write rows(items, cols) that returns how many grid rows are needed.",
+     "lang": "javascript",
+     "starter": "function rows(n, c){\n  // your code\n}\n",
+     "tests": [
+      [
+       "rows(7,3)",
+       "3"
+      ],
+      [
+       "rows(6,3)",
+       "2"
+      ],
+      [
+       "rows(0,2)",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Responsive landing page",
+    "description": "Make a landing page that works on phone and laptop. Paste the GitHub or live link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 20,
+   "track": "Full Stack",
+   "title": "JavaScript basics",
+   "summary": "Add logic to web pages.",
+   "lesson": "<h3>What you will learn</h3><ul><li>let and const</li><li>Types and === </li><li>Conditions and loops</li><li>Functions and arrow functions</li></ul><h3>Example</h3><pre><code>const square = n =&gt; n * n;\nfor (let i = 1; i &lt;= 3; i++) console.log(square(i));</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which declares a value that cannot be reassigned?",
+     "options": [
+      "let",
+      "const",
+      "fixed",
+      "var"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "What is \"5\" === 5?",
+     "options": [
+      "An error",
+      "undefined",
+      "true",
+      "false"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "What does console.log do?",
+     "options": [
+      "Logs in a user",
+      "Saves a file",
+      "Prints to the console",
+      "Shows an alert box"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "What is typeof \"hi\"?",
+     "options": [
+      "string",
+      "text",
+      "char",
+      "object"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Sum array",
+     "prompt": "Write sum(a) that adds all numbers in the array.",
+     "lang": "javascript",
+     "starter": "function sum(a){\n  // your code\n}\n",
+     "tests": [
+      [
+       "sum([1,2,3])",
+       "6"
+      ],
+      [
+       "sum([])",
+       "0"
+      ]
+     ]
+    },
+    {
+     "title": "Fizz or Buzz",
+     "prompt": "Write fb(n): \"Fizz\" for multiples of 3, \"Buzz\" for 5, \"FizzBuzz\" for both, else the number.",
+     "lang": "javascript",
+     "starter": "function fb(n){\n  // your code\n}\n",
+     "tests": [
+      [
+       "fb(9)",
+       "\"Fizz\""
+      ],
+      [
+       "fb(10)",
+       "\"Buzz\""
+      ],
+      [
+       "fb(30)",
+       "\"FizzBuzz\""
+      ],
+      [
+       "fb(7)",
+       "7"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 21,
+   "track": "Full Stack",
+   "title": "Arrays and objects",
+   "summary": "Work with collections of data in JavaScript.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Objects and properties</li><li>map, filter, reduce</li><li>Destructuring and spread</li><li>JSON</li></ul><h3>Example</h3><pre><code>const students = [{ name: \"Asha\", marks: 88 }];\nconsole.log(students.filter(s =&gt; s.marks &gt; 60).map(s =&gt; s.name));</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which creates a new array by changing each item?",
+     "options": [
+      "forEach",
+      "some",
+      "map",
+      "find"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "What does filter return?",
+     "options": [
+      "A number",
+      "The first match",
+      "true or false",
+      "A new array of matching items"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "What does JSON.stringify do?",
+     "options": [
+      "Deletes a key",
+      "Turns a value into JSON text",
+      "Sorts keys",
+      "Reads JSON text"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "What is [...[1,2], 3]?",
+     "options": [
+      "[[1,2],3]",
+      "[1, 2, 3]",
+      "6",
+      "An error"
+     ],
+     "answer": 1
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Passed students",
+     "prompt": "Write passed(list) returning names of students with marks of 35 or more.",
+     "lang": "javascript",
+     "starter": "function passed(l){\n  // your code\n}\n",
+     "tests": [
+      [
+       "passed([{name:\"A\",marks:40},{name:\"B\",marks:20}])",
+       "[\"A\"]"
+      ]
+     ]
+    },
+    {
+     "title": "Total price",
+     "prompt": "Write total(cart) where each item has price and qty.",
+     "lang": "javascript",
+     "starter": "function total(c){\n  // your code\n}\n",
+     "tests": [
+      [
+       "total([{price:10,qty:2},{price:5,qty:3}])",
+       "35"
+      ],
+      [
+       "total([])",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 22,
+   "track": "Full Stack",
+   "title": "DOM and events",
+   "summary": "Change the page when the user acts.",
+   "lesson": "<h3>What you will learn</h3><ul><li>querySelector</li><li>textContent and classList</li><li>addEventListener</li><li>Forms and preventDefault</li></ul><h3>Example</h3><pre><code>document.querySelector(\"button\").addEventListener(\"click\", () =&gt; {\n  document.querySelector(\"h1\").textContent = \"Clicked\";\n});</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What is the DOM?",
+     "options": [
+      "The page as objects JavaScript can change",
+      "A database",
+      "A CSS file",
+      "A server"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Which method listens for clicks?",
+     "options": [
+      "onListen",
+      "bindClick",
+      "watch",
+      "addEventListener"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Why call preventDefault on a form submit?",
+     "options": [
+      "To delete the form",
+      "To stop the page reloading",
+      "To send email",
+      "To disable typing"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "querySelector(\".a\") returns",
+     "options": [
+      "The id a",
+      "All elements",
+      "The first element with class a",
+      "A string"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Validate email",
+     "prompt": "Write valid(e): true if the text has one \"@\" and a \".\" after it.",
+     "lang": "javascript",
+     "starter": "function valid(e){\n  // your code\n}\n",
+     "tests": [
+      [
+       "valid(\"a@b.com\")",
+       "true"
+      ],
+      [
+       "valid(\"a.com\")",
+       "false"
+      ],
+      [
+       "valid(\"a@b\")",
+       "false"
+      ]
+     ]
+    },
+    {
+     "title": "Counter",
+     "prompt": "Write count(actions): start at 0; \"+\" adds one, \"-\" removes one, never below 0.",
+     "lang": "javascript",
+     "starter": "function count(a){\n  // your code\n}\n",
+     "tests": [
+      [
+       "count([\"+\",\"+\",\"-\"])",
+       "1"
+      ],
+      [
+       "count([\"-\",\"+\"])",
+       "1"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "To-do list",
+    "description": "Build a to-do list with add, complete and delete. Paste the GitHub or live link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 23,
+   "track": "Full Stack",
+   "title": "Async JavaScript and fetch",
+   "summary": "Get data from servers.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Callbacks and promises</li><li>async and await</li><li>fetch and res.json()</li><li>Handling errors</li></ul><h3>Example</h3><pre><code>async function load() {\n  const res = await fetch(\"/api/items\");\n  if (!res.ok) throw new Error(res.status);\n  return res.json();\n}</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What does await do?",
+     "options": [
+      "Loops",
+      "Stops the program for good",
+      "Waits for a promise to finish",
+      "Creates a server"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "fetch returns",
+     "options": [
+      "A file",
+      "A promise",
+      "The data directly",
+      "A number"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "HTTP status 404 means",
+     "options": [
+      "Not logged in",
+      "Server crashed",
+      "Not found",
+      "Success"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Where do you catch await errors?",
+     "options": [
+      "a for loop",
+      "if...else",
+      "switch",
+      "try...catch"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Status text",
+     "prompt": "Write status(code): \"ok\" for 200-299, \"client error\" for 400-499, \"server error\" for 500 and above, else \"other\".",
+     "lang": "javascript",
+     "starter": "function status(c){\n  // your code\n}\n",
+     "tests": [
+      [
+       "status(200)",
+       "\"ok\""
+      ],
+      [
+       "status(404)",
+       "\"client error\""
+      ],
+      [
+       "status(503)",
+       "\"server error\""
+      ],
+      [
+       "status(301)",
+       "\"other\""
+      ]
+     ]
+    },
+    {
+     "title": "Query string",
+     "prompt": "Write query(o) that turns {a:1,b:2} into \"a=1&b=2\".",
+     "lang": "javascript",
+     "starter": "function query(o){\n  // your code\n}\n",
+     "tests": [
+      [
+       "query({a:1,b:2})",
+       "\"a=1&b=2\""
+      ],
+      [
+       "query({})",
+       "\"\""
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 24,
+   "track": "Full Stack",
+   "title": "Node.js",
+   "summary": "Run JavaScript on the server.",
+   "lesson": "<h3>What you will learn</h3><ul><li>node and npm</li><li>package.json</li><li>require</li><li>The fs and http modules</li></ul><h3>Example</h3><pre><code>const http = require(\"http\");\nhttp.createServer((req, res) =&gt; res.end(\"Hello\")).listen(3000);</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Node.js runs JavaScript",
+     "options": [
+      "Outside the browser",
+      "Only on phones",
+      "Only in HTML",
+      "Only in Chrome"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Which file lists a project's packages?",
+     "options": [
+      "node.txt",
+      "modules.css",
+      "package.json",
+      "index.html"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Which installs packages?",
+     "options": [
+      "node get",
+      "pip install",
+      "js add",
+      "npm install"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Which module works with files?",
+     "options": [
+      "url",
+      "fs",
+      "os.files",
+      "http"
+     ],
+     "answer": 1
+    }
+   ],
+   "challenges": [
+    {
+     "title": "File extension",
+     "prompt": "Write ext(name) returning the text after the last dot, or \"\" if none.",
+     "lang": "javascript",
+     "starter": "function ext(n){\n  // your code\n}\n",
+     "tests": [
+      [
+       "ext(\"app.js\")",
+       "\"js\""
+      ],
+      [
+       "ext(\"a.b.json\")",
+       "\"json\""
+      ],
+      [
+       "ext(\"README\")",
+       "\"\""
+      ]
+     ]
+    },
+    {
+     "title": "Join path",
+     "prompt": "Write join(parts) that joins with \"/\" and never doubles a slash.",
+     "lang": "javascript",
+     "starter": "function join(p){\n  // your code\n}\n",
+     "tests": [
+      [
+       "join([\"api\",\"users\"])",
+       "\"api/users\""
+      ],
+      [
+       "join([\"a/\",\"/b\"])",
+       "\"a/b\""
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 25,
+   "track": "Full Stack",
+   "title": "Express",
+   "summary": "Build a web server with routes.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Installing Express</li><li>GET and POST routes</li><li>req and res</li><li>Middleware</li></ul><h3>Example</h3><pre><code>const app = require(\"express\")();\napp.get(\"/hello/:name\", (req, res) =&gt; res.json({ hi: req.params.name }));\napp.listen(3000);</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which handles a POST request?",
+     "options": [
+      "app.send",
+      "app.put_only",
+      "app.post",
+      "app.get"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Where is /users/:id found?",
+     "options": [
+      "res.id",
+      "req.params.id",
+      "app.id",
+      "req.body.id"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Middleware runs",
+     "options": [
+      "Between the request and the response handler",
+      "Inside CSS",
+      "Only after the server stops",
+      "In the browser"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Which sends JSON?",
+     "options": [
+      "app.json_send()",
+      "res.file()",
+      "res.json()",
+      "req.json()"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Match route",
+     "prompt": "Write param(pattern, path): for \"/users/:id\" and \"/users/7\" return \"7\"; return null if it does not match.",
+     "lang": "javascript",
+     "starter": "function param(p, u){\n  // your code\n}\n",
+     "tests": [
+      [
+       "param(\"/users/:id\",\"/users/7\")",
+       "\"7\""
+      ],
+      [
+       "param(\"/users/:id\",\"/books/7\")",
+       "null"
+      ]
+     ]
+    },
+    {
+     "title": "Required fields",
+     "prompt": "Write missing(body, fields) returning the fields that are absent or empty.",
+     "lang": "javascript",
+     "starter": "function missing(b, f){\n  // your code\n}\n",
+     "tests": [
+      [
+       "missing({name:\"A\"},[\"name\",\"email\"])",
+       "[\"email\"]"
+      ],
+      [
+       "missing({},[])",
+       "[]"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Notes API",
+    "description": "Build an Express API to add, list and delete notes. Paste the GitHub link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 26,
+   "track": "Full Stack",
+   "title": "REST API design",
+   "summary": "Design clean, predictable APIs.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Resources and URLs</li><li>GET, POST, PUT, DELETE</li><li>Status codes</li><li>Testing with Postman</li></ul><h3>Example</h3><pre><code>GET    /books        list books\nPOST   /books        add a book\nPUT    /books/5      update book 5\nDELETE /books/5      remove book 5</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which method removes a resource?",
+     "options": [
+      "DELETE",
+      "GET",
+      "POST",
+      "HEAD"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Status 201 means",
+     "options": [
+      "Server error",
+      "Created",
+      "Forbidden",
+      "Not found"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Which URL is best REST style?",
+     "options": [
+      "/student_get?do=3",
+      "/api/doIt",
+      "/getStudentNumber3",
+      "/students/3"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Which method should only read data?",
+     "options": [
+      "POST",
+      "PUT",
+      "DELETE",
+      "GET"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Method for action",
+     "prompt": "Write method(a) for \"list\", \"create\", \"update\", \"remove\".",
+     "lang": "javascript",
+     "starter": "function method(a){\n  // your code\n}\n",
+     "tests": [
+      [
+       "method(\"list\")",
+       "\"GET\""
+      ],
+      [
+       "method(\"create\")",
+       "\"POST\""
+      ],
+      [
+       "method(\"remove\")",
+       "\"DELETE\""
+      ]
+     ]
+    },
+    {
+     "title": "Next id",
+     "prompt": "Write nextId(items) returning one more than the largest id, or 1 when empty.",
+     "lang": "javascript",
+     "starter": "function nextId(a){\n  // your code\n}\n",
+     "tests": [
+      [
+       "nextId([])",
+       "1"
+      ],
+      [
+       "nextId([{id:4},{id:9}])",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Design a REST API",
+    "description": "Pick an app idea and list five endpoints with method, path and what each returns.",
+    "kind": "text"
+   }
+  },
+  {
+   "day": 27,
+   "track": "Full Stack",
+   "title": "Databases and SQL",
+   "summary": "Store data properly.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Tables, rows and primary keys</li><li>SELECT and WHERE</li><li>INSERT, UPDATE, DELETE</li><li>JOIN and parameterised queries</li></ul><h3>Example</h3><pre><code>SELECT name, marks FROM students\nWHERE marks &gt; 60\nORDER BY marks DESC;</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "A primary key",
+     "options": [
+      "Is always a name",
+      "Uniquely identifies a row",
+      "Sorts data",
+      "Encrypts a table"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Which reads data?",
+     "options": [
+      "DELETE",
+      "UPDATE",
+      "INSERT",
+      "SELECT"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Which combines rows of two tables?",
+     "options": [
+      "WHERE",
+      "GROUP",
+      "ORDER BY",
+      "JOIN"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "What prevents SQL injection?",
+     "options": [
+      "More columns",
+      "Using SELECT *",
+      "Parameterised queries",
+      "Longer table names"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Where filter",
+     "prompt": "Write where(rows, key, value) returning rows that match.",
+     "lang": "python",
+     "starter": "def where(rows, key, value):\n    pass\n",
+     "tests": [
+      [
+       "where([{\"b\": \"CSE\"}, {\"b\": \"ECE\"}], \"b\", \"CSE\")",
+       "[{'b': 'CSE'}]"
+      ]
+     ]
+    },
+    {
+     "title": "Order by",
+     "prompt": "Write top(rows, n) returning the names of the n rows with highest marks.",
+     "lang": "python",
+     "starter": "def top(rows, n):\n    pass\n",
+     "tests": [
+      [
+       "top([{\"name\": \"A\", \"marks\": 5}, {\"name\": \"B\", \"marks\": 9}], 1)",
+       "['B']"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 28,
+   "track": "Full Stack",
+   "title": "Login and authentication",
+   "summary": "Keep accounts safe.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Hashing passwords</li><li>Sessions and cookies</li><li>Tokens</li><li>Authorisation and roles</li></ul><h3>Example</h3><pre><code>// never store the plain password\nconst hash = await bcrypt.hash(password, 10);\nconst ok = await bcrypt.compare(typed, hash);</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "How should passwords be stored?",
+     "options": [
+      "In the URL",
+      "As plain text",
+      "In a cookie",
+      "As salted hashes"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Authentication means",
+     "options": [
+      "Backing up data",
+      "Checking screen size",
+      "Compressing files",
+      "Checking who you are"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Authorisation means",
+     "options": [
+      "Creating a password",
+      "Checking what you may do",
+      "Loading images",
+      "Sending email"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Which should be used for login pages?",
+     "options": [
+      "HTTPS",
+      "No encryption",
+      "HTTP only",
+      "FTP"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Strong password",
+     "prompt": "Write strong(p): at least 8 characters with a letter and a digit.",
+     "lang": "javascript",
+     "starter": "function strong(p){\n  // your code\n}\n",
+     "tests": [
+      [
+       "strong(\"abc\")",
+       "false"
+      ],
+      [
+       "strong(\"abcdefg1\")",
+       "true"
+      ],
+      [
+       "strong(\"12345678\")",
+       "false"
+      ]
+     ]
+    },
+    {
+     "title": "Can access",
+     "prompt": "Write can(role, page): admins can open anything; students can open only \"home\" and \"tests\".",
+     "lang": "javascript",
+     "starter": "function can(r, p){\n  // your code\n}\n",
+     "tests": [
+      [
+       "can(\"admin\",\"users\")",
+       "true"
+      ],
+      [
+       "can(\"student\",\"users\")",
+       "false"
+      ],
+      [
+       "can(\"student\",\"home\")",
+       "true"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 29,
+   "track": "Full Stack",
+   "title": "Project day: full-stack web app",
+   "summary": "Build an app with login, database and REST API.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Plan screens and data</li><li>Build the API first</li><li>Connect the frontend</li><li>Share the live and GitHub links</li></ul><h3>Example</h3><pre><code>// plan\n// 1. tables  2. API routes  3. pages  4. login  5. deploy</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "What should you plan first?",
+     "options": [
+      "The data and screens",
+      "The footer",
+      "The domain price",
+      "The logo colour"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "The frontend talks to the database through",
+     "options": [
+      "The README",
+      "The backend API",
+      "Images",
+      "CSS"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Where do secret keys belong?",
+     "options": [
+      "The GitHub repository",
+      "Frontend JavaScript",
+      "Environment variables",
+      "HTML comments"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Why test each route?",
+     "options": [
+      "To use more memory",
+      "To find errors early",
+      "To slow the app",
+      "It is not needed"
+     ],
+     "answer": 1
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Search items",
+     "prompt": "Write search(items, text) returning items that contain the text, ignoring case.",
+     "lang": "javascript",
+     "starter": "function search(a, t){\n  // your code\n}\n",
+     "tests": [
+      [
+       "search([\"Apple\",\"Grape\",\"Mango\"],\"ap\")",
+       "[\"Apple\",\"Grape\"]"
+      ],
+      [
+       "search([\"a\"],\"z\")",
+       "[]"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 30,
+   "track": "Full Stack",
+   "title": "Deployment",
+   "summary": "Put your app online.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Environment variables and PORT</li><li>Build and start commands</li><li>Docker basics</li><li>Logs and backups</li></ul><h3>Example</h3><pre><code>const port = process.env.PORT || 3000;\napp.listen(port, () =&gt; console.log(\"Running on\", port));</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Why read PORT from the environment?",
+     "options": [
+      "It hides the code",
+      "The host decides the port",
+      "It is required by CSS",
+      "It is faster"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "A Docker image is",
+     "options": [
+      "A packaged app with what it needs to run",
+      "A git branch",
+      "A database row",
+      "A photo"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Where do you look when a live app fails?",
+     "options": [
+      "The CSS colours",
+      "The favicon",
+      "The README only",
+      "The server logs"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Why back up the database?",
+     "options": [
+      "To speed up typing",
+      "To recover data if something goes wrong",
+      "It replaces testing",
+      "To make pages prettier"
+     ],
+     "answer": 1
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Pick port",
+     "prompt": "Write port(env) returning Number(env.PORT), or 3000 if missing.",
+     "lang": "javascript",
+     "starter": "function port(e){\n  // your code\n}\n",
+     "tests": [
+      [
+       "port({PORT:\"8080\"})",
+       "8080"
+      ],
+      [
+       "port({})",
+       "3000"
+      ]
+     ]
+    },
+    {
+     "title": "Env check",
+     "prompt": "Write ready(env, keys) returning true only if every key has a value.",
+     "lang": "javascript",
+     "starter": "function ready(e, k){\n  // your code\n}\n",
+     "tests": [
+      [
+       "ready({A:\"1\"},[\"A\"])",
+       "true"
+      ],
+      [
+       "ready({},[\"A\"])",
+       "false"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Deploy your app",
+    "description": "Put one of your projects online and paste the live link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 31,
+   "track": "AI / ML",
+   "title": "AI foundations and the ML workflow",
+   "summary": "Understand what machine learning does.",
+   "lesson": "<h3>What you will learn</h3><ul><li>AI, ML and deep learning</li><li>Supervised and unsupervised learning</li><li>Features and labels</li><li>Train, test, improve</li></ul><h3>Example</h3><pre><code>from sklearn.model_selection import train_test_split\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Predicting house price is",
+     "options": [
+      "Classification",
+      "Clustering",
+      "Regression",
+      "Sorting"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "The value you want to predict is the",
+     "options": [
+      "Index",
+      "Label",
+      "Feature",
+      "Epoch"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Grouping customers without labels is",
+     "options": [
+      "Regression",
+      "Testing",
+      "Unsupervised learning",
+      "Supervised learning"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Why keep a test set?",
+     "options": [
+      "To check the model on unseen data",
+      "To delete rows",
+      "To train twice",
+      "To store labels only"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Train test split",
+     "prompt": "Write split(data, ratio): return [train, test] where train is the first ratio part.",
+     "lang": "python",
+     "starter": "def split(data, ratio):\n    pass\n",
+     "tests": [
+      [
+       "split([1, 2, 3, 4, 5], 0.8)",
+       "[[1, 2, 3, 4], [5]]"
+      ],
+      [
+       "split([1, 2], 0.5)",
+       "[[1], [2]]"
+      ]
+     ]
+    },
+    {
+     "title": "Problem type",
+     "prompt": "Write kind(y): \"regression\" if any value is a float, else \"classification\".",
+     "lang": "python",
+     "starter": "def kind(y):\n    pass\n",
+     "tests": [
+      [
+       "kind([1.5, 2.0])",
+       "'regression'"
+      ],
+      [
+       "kind([\"yes\", \"no\"])",
+       "'classification'"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 32,
+   "track": "AI / ML",
+   "title": "Statistics for machine learning",
+   "summary": "Describe data with numbers.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Mean, median, mode</li><li>Variance and standard deviation</li><li>Outliers</li><li>Correlation</li></ul><h3>Example</h3><pre><code>import statistics as st\nd = [10, 12, 13, 90]\nprint(st.mean(d), st.median(d), st.pstdev(d))</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Which is least affected by outliers?",
+     "options": [
+      "Median",
+      "Sum",
+      "Maximum",
+      "Mean"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Standard deviation measures",
+     "options": [
+      "The largest value",
+      "The middle value",
+      "The count",
+      "Spread of values"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Correlation near 1 means",
+     "options": [
+      "Data is wrong",
+      "One is always zero",
+      "No relation",
+      "Both rise together"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "The mode is",
+     "options": [
+      "The average",
+      "The most frequent value",
+      "The smallest value",
+      "The range"
+     ],
+     "answer": 1
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Median",
+     "prompt": "Write median(a) without using the statistics module.",
+     "lang": "python",
+     "starter": "def median(a):\n    pass\n",
+     "tests": [
+      [
+       "median([3, 1, 2])",
+       "2"
+      ],
+      [
+       "median([4, 1, 3, 2])",
+       "2.5"
+      ]
+     ]
+    },
+    {
+     "title": "Variance",
+     "prompt": "Write variance(a): the average of squared differences from the mean.",
+     "lang": "python",
+     "starter": "def variance(a):\n    pass\n",
+     "tests": [
+      [
+       "variance([2, 4, 6, 8])",
+       "5.0"
+      ],
+      [
+       "variance([5, 5])",
+       "0.0"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 33,
+   "track": "AI / ML",
+   "title": "Data preparation",
+   "summary": "Clean and scale data before training.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Missing values</li><li>Encoding text as numbers</li><li>Scaling</li><li>Avoiding data leakage</li></ul><h3>Example</h3><pre><code>df[\"age\"] = df[\"age\"].fillna(df[\"age\"].median())\ndf = pd.get_dummies(df, columns=[\"city\"])</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "A common way to fill a missing number is",
+     "options": [
+      "The median",
+      "A random word",
+      "The column name",
+      "Always delete the file"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "One-hot encoding is used for",
+     "options": [
+      "Dates only",
+      "Images",
+      "Sorting",
+      "Text categories"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Scaling makes features",
+     "options": [
+      "Disappear",
+      "Into text",
+      "Unique",
+      "Have similar ranges"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Data leakage is",
+     "options": [
+      "Losing the laptop",
+      "Slow code",
+      "Using test information while training",
+      "Too many columns"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Fill missing",
+     "prompt": "Write fill(a): replace None with the average of the other values.",
+     "lang": "python",
+     "starter": "def fill(a):\n    pass\n",
+     "tests": [
+      [
+       "fill([1, None, 3])",
+       "[1, 2.0, 3]"
+      ],
+      [
+       "fill([None, 10])",
+       "[10.0, 10]"
+      ]
+     ]
+    },
+    {
+     "title": "Min max scale",
+     "prompt": "Write scale(a) to bring values into 0 to 1.",
+     "lang": "python",
+     "starter": "def scale(a):\n    pass\n",
+     "tests": [
+      [
+       "scale([0, 5, 10])",
+       "[0.0, 0.5, 1.0]"
+      ],
+      [
+       "scale([2, 4])",
+       "[0.0, 1.0]"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Clean a dataset",
+    "description": "Take any dataset, handle missing values and explain your choices. Paste the notebook link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 34,
+   "track": "AI / ML",
+   "title": "Linear regression",
+   "summary": "Predict numbers with a line.",
+   "lesson": "<h3>What you will learn</h3><ul><li>y = mx + c</li><li>fit and predict</li><li>Mean squared error</li><li>R squared</li></ul><h3>Example</h3><pre><code>from sklearn.linear_model import LinearRegression\nm = LinearRegression().fit(X_train, y_train)\nprint(m.predict(X_test))</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Linear regression predicts",
+     "options": [
+      "A file",
+      "A colour name only",
+      "A number",
+      "A cluster id"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "In y = mx + c, m is the",
+     "options": [
+      "Label",
+      "Slope",
+      "Intercept",
+      "Error"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "A smaller mean squared error means",
+     "options": [
+      "Better predictions",
+      "Worse predictions",
+      "More data",
+      "Nothing"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "fit() is used to",
+     "options": [
+      "Delete data",
+      "Load a CSV",
+      "Show a chart",
+      "Train the model"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Predict",
+     "prompt": "Write predict(x, m, c).",
+     "lang": "python",
+     "starter": "def predict(x, m, c):\n    pass\n",
+     "tests": [
+      [
+       "predict(2, 3, 1)",
+       "7"
+      ],
+      [
+       "predict(0, 5, 7)",
+       "7"
+      ]
+     ]
+    },
+    {
+     "title": "MSE",
+     "prompt": "Write mse(actual, pred).",
+     "lang": "python",
+     "starter": "def mse(a, p):\n    pass\n",
+     "tests": [
+      [
+       "mse([1, 2], [1, 2])",
+       "0.0"
+      ],
+      [
+       "mse([3, 5], [1, 5])",
+       "2.0"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Predict house prices",
+    "description": "Train a LinearRegression model on a small dataset and report its error. Paste your notebook link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 35,
+   "track": "AI / ML",
+   "title": "Classification",
+   "summary": "Predict categories.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Logistic regression</li><li>K nearest neighbours</li><li>The sigmoid and probability</li><li>Thresholds</li></ul><h3>Example</h3><pre><code>from sklearn.neighbors import KNeighborsClassifier\nm = KNeighborsClassifier(n_neighbors=3).fit(X_train, y_train)</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Spam detection is",
+     "options": [
+      "Clustering",
+      "Classification",
+      "Scaling",
+      "Regression"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "In KNN, K is the",
+     "options": [
+      "Number of columns",
+      "File size",
+      "Number of neighbours used",
+      "Learning speed"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Logistic regression is used for",
+     "options": [
+      "Sorting",
+      "Storing data",
+      "Classification",
+      "Drawing"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "A sigmoid output lies between",
+     "options": [
+      "1 and 100",
+      "Any number",
+      "-10 and 10",
+      "0 and 1"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Threshold",
+     "prompt": "Write label(p, t=0.5) returning 1 if p is at least t else 0.",
+     "lang": "python",
+     "starter": "def label(p, t=0.5):\n    pass\n",
+     "tests": [
+      [
+       "label(0.7)",
+       "1"
+      ],
+      [
+       "label(0.4)",
+       "0"
+      ],
+      [
+       "label(0.4, 0.3)",
+       "1"
+      ]
+     ]
+    },
+    {
+     "title": "Nearest neighbour",
+     "prompt": "Write nearest(x, data) for (value, label) pairs. Return the label of the closest value.",
+     "lang": "python",
+     "starter": "def nearest(x, data):\n    pass\n",
+     "tests": [
+      [
+       "nearest(4, [(1, \"low\"), (10, \"high\")])",
+       "'low'"
+      ],
+      [
+       "nearest(8, [(1, \"low\"), (10, \"high\")])",
+       "'high'"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 36,
+   "track": "AI / ML",
+   "title": "Model evaluation",
+   "summary": "Measure how good a model is.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Accuracy</li><li>Confusion matrix</li><li>Precision and recall</li><li>Overfitting and cross validation</li></ul><h3>Example</h3><pre><code>from sklearn.metrics import accuracy_score, confusion_matrix\nprint(accuracy_score(y_test, pred))\nprint(confusion_matrix(y_test, pred))</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Overfitting means",
+     "options": [
+      "Too little code",
+      "Poor on training data only",
+      "Good on training data, poor on new data",
+      "A fast model"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Recall answers",
+     "options": [
+      "How many features exist",
+      "How many real positives were found",
+      "How fast the model is",
+      "How big the file is"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Accuracy is",
+     "options": [
+      "The error squared",
+      "The slope",
+      "The number of rows",
+      "Correct predictions divided by all predictions"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Cross validation",
+     "options": [
+      "Draws graphs",
+      "Deletes bad rows",
+      "Encrypts data",
+      "Tests the model on several different splits"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Accuracy",
+     "prompt": "Write accuracy(actual, pred).",
+     "lang": "python",
+     "starter": "def accuracy(a, p):\n    pass\n",
+     "tests": [
+      [
+       "accuracy([1, 0, 1, 1], [1, 0, 0, 1])",
+       "0.75"
+      ],
+      [
+       "accuracy([1], [1])",
+       "1.0"
+      ]
+     ]
+    },
+    {
+     "title": "Precision",
+     "prompt": "Write precision(actual, pred) for 0/1 lists; return 0 if nothing was predicted 1.",
+     "lang": "python",
+     "starter": "def precision(a, p):\n    pass\n",
+     "tests": [
+      [
+       "precision([1, 0, 1], [1, 1, 0])",
+       "0.5"
+      ],
+      [
+       "precision([1], [0])",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 37,
+   "track": "AI / ML",
+   "title": "Decision trees and random forests",
+   "summary": "Learn rules from data.",
+   "lesson": "<h3>What you will learn</h3><ul><li>How a tree splits</li><li>Depth and overfitting</li><li>Random forest voting</li><li>Feature importance</li></ul><h3>Example</h3><pre><code>from sklearn.ensemble import RandomForestClassifier\nm = RandomForestClassifier(n_estimators=100).fit(X_train, y_train)\nprint(m.feature_importances_)</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "A random forest is",
+     "options": [
+      "One very deep tree",
+      "A database",
+      "A chart",
+      "Many decision trees together"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "A very deep tree often",
+     "options": [
+      "Overfits",
+      "Underfits",
+      "Cannot predict",
+      "Has no rules"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "A forest classifier decides by",
+     "options": [
+      "Voting",
+      "Alphabetical order",
+      "Random guess",
+      "The first tree only"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "Feature importance shows",
+     "options": [
+      "Which inputs matter most",
+      "Row order",
+      "Training date",
+      "File sizes"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Majority vote",
+     "prompt": "Write vote(labels) returning the most common label.",
+     "lang": "python",
+     "starter": "def vote(labels):\n    pass\n",
+     "tests": [
+      [
+       "vote([\"y\", \"n\", \"y\"])",
+       "'y'"
+      ],
+      [
+       "vote([1, 2, 2, 3])",
+       "2"
+      ]
+     ]
+    },
+    {
+     "title": "Simple tree",
+     "prompt": "Write play(rain, temp): \"no\" if rain is True; else \"yes\" if temp is below 35, else \"no\".",
+     "lang": "python",
+     "starter": "def play(rain, temp):\n    pass\n",
+     "tests": [
+      [
+       "play(True, 20)",
+       "'no'"
+      ],
+      [
+       "play(False, 30)",
+       "'yes'"
+      ],
+      [
+       "play(False, 40)",
+       "'no'"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 38,
+   "track": "AI / ML",
+   "title": "Clustering",
+   "summary": "Find groups without labels.",
+   "lesson": "<h3>What you will learn</h3><ul><li>K-means steps</li><li>Choosing K</li><li>Distance</li><li>Uses of clustering</li></ul><h3>Example</h3><pre><code>from sklearn.cluster import KMeans\nm = KMeans(n_clusters=3, n_init=10).fit(X)\nprint(m.labels_)</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "K-means is",
+     "options": [
+      "A database",
+      "A web framework",
+      "Supervised",
+      "Unsupervised"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "K in K-means is the",
+     "options": [
+      "Number of rows",
+      "Number of epochs",
+      "Error",
+      "Number of clusters"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Each point joins the cluster with the",
+     "options": [
+      "First index",
+      "Largest name",
+      "Nearest centre",
+      "Highest label"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "The elbow method helps to",
+     "options": [
+      "Scale images",
+      "Clean text",
+      "Deploy a model",
+      "Choose K"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Distance",
+     "prompt": "Write dist(a, b) for two (x, y) points, rounded to 2 decimals.",
+     "lang": "python",
+     "starter": "def dist(a, b):\n    pass\n",
+     "tests": [
+      [
+       "dist((0, 0), (3, 4))",
+       "5.0"
+      ],
+      [
+       "dist((1, 1), (2, 2))",
+       "1.41"
+      ]
+     ]
+    },
+    {
+     "title": "Assign cluster",
+     "prompt": "Write assign(points, centres): for each number return the index of the nearest centre.",
+     "lang": "python",
+     "starter": "def assign(points, centres):\n    pass\n",
+     "tests": [
+      [
+       "assign([1, 9, 4], [0, 10])",
+       "[0, 1, 0]"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Group some data",
+    "description": "Use K-means on a small dataset and describe each group. Paste your notebook link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 39,
+   "track": "AI / ML",
+   "title": "Feature engineering",
+   "summary": "Make better inputs for your model.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Creating new features</li><li>Dates and text features</li><li>Selecting features</li><li>Pipelines</li></ul><h3>Example</h3><pre><code>df[\"bmi\"] = df[\"weight\"] / (df[\"height\"] ** 2)\ndf[\"month\"] = pd.to_datetime(df[\"date\"]).dt.month</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Feature engineering is",
+     "options": [
+      "Creating useful inputs from raw data",
+      "Writing CSS",
+      "Buying servers",
+      "Deleting the label"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "A pipeline helps to",
+     "options": [
+      "Draw pipes",
+      "Apply the same steps in the same order",
+      "Skip testing",
+      "Store passwords"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "A column with one same value for all rows",
+     "options": [
+      "Is the label",
+      "Gives no information",
+      "Must be doubled",
+      "Is the best feature"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "From a date you can derive",
+     "options": [
+      "The month and weekday",
+      "A new dataset size",
+      "The accuracy",
+      "A password"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "BMI",
+     "prompt": "Write bmi(weight_kg, height_m) rounded to 1 decimal.",
+     "lang": "python",
+     "starter": "def bmi(w, h):\n    pass\n",
+     "tests": [
+      [
+       "bmi(70, 1.75)",
+       "22.9"
+      ],
+      [
+       "bmi(50, 1.6)",
+       "19.5"
+      ]
+     ]
+    },
+    {
+     "title": "Text features",
+     "prompt": "Write features(s) returning [number of words, number of \"!\" characters].",
+     "lang": "python",
+     "starter": "def features(s):\n    pass\n",
+     "tests": [
+      [
+       "features(\"Win money now!!\")",
+       "[3, 2]"
+      ],
+      [
+       "features(\"\")",
+       "[0, 0]"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 40,
+   "track": "AI / ML",
+   "title": "Neural networks",
+   "summary": "Understand neurons and layers.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Weights and bias</li><li>Activation functions</li><li>Layers</li><li>Loss and gradient descent</li></ul><h3>Example</h3><pre><code>def neuron(x, w, b):\n    s = sum(i * j for i, j in zip(x, w)) + b\n    return max(0, s)   # ReLU</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "ReLU of -3 is",
+     "options": [
+      "-3",
+      "3",
+      "1",
+      "0"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Weights are",
+     "options": [
+      "Test rows",
+      "Fixed file names",
+      "Labels",
+      "Values learned during training"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "Gradient descent is used to",
+     "options": [
+      "Increase the error",
+      "Load data",
+      "Reduce the loss",
+      "Count layers"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "The learning rate controls",
+     "options": [
+      "The label",
+      "The number of rows",
+      "Screen speed",
+      "The size of each update"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Neuron",
+     "prompt": "Write neuron(x, w, b) using ReLU.",
+     "lang": "python",
+     "starter": "def neuron(x, w, b):\n    pass\n",
+     "tests": [
+      [
+       "neuron([1, 2], [3, 4], 1)",
+       "12"
+      ],
+      [
+       "neuron([1], [-5], 0)",
+       "0"
+      ]
+     ]
+    },
+    {
+     "title": "One step",
+     "prompt": "Write step(w, grad, lr) returning the new weight.",
+     "lang": "python",
+     "starter": "def step(w, grad, lr):\n    pass\n",
+     "tests": [
+      [
+       "step(1.0, 2.0, 0.1)",
+       "0.8"
+      ],
+      [
+       "step(0.5, -1.0, 0.01)",
+       "0.51"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Explain a neural network",
+    "description": "In about 150 words, explain neurons, layers and activation functions to a friend.",
+    "kind": "text"
+   }
+  },
+  {
+   "day": 41,
+   "track": "AI / ML",
+   "title": "TensorFlow and Keras",
+   "summary": "Build a neural network with a library.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Sequential models</li><li>Dense layers</li><li>compile and fit</li><li>Epochs and batches</li></ul><h3>Example</h3><pre><code>from tensorflow import keras\nmodel = keras.Sequential([keras.layers.Dense(16, activation=\"relu\"), keras.layers.Dense(1, activation=\"sigmoid\")])\nmodel.compile(optimizer=\"adam\", loss=\"binary_crossentropy\", metrics=[\"accuracy\"])\nmodel.fit(X_train, y_train, epochs=10)</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "One epoch is",
+     "options": [
+      "One row",
+      "One full pass over the training data",
+      "One file",
+      "One neuron"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "A Dense layer",
+     "options": [
+      "Is a loss",
+      "Stores images only",
+      "Connects every input to every neuron",
+      "Sorts data"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "For yes/no output a common last activation is",
+     "options": [
+      "none of the text ones",
+      "tanh of the file",
+      "sigmoid",
+      "relu only"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "compile() sets the",
+     "options": [
+      "Dataset size",
+      "File name",
+      "Optimizer and loss",
+      "Web port"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Parameters",
+     "prompt": "Write params(inputs, neurons): weights plus biases of one dense layer.",
+     "lang": "python",
+     "starter": "def params(i, n):\n    pass\n",
+     "tests": [
+      [
+       "params(4, 16)",
+       "80"
+      ],
+      [
+       "params(16, 1)",
+       "17"
+      ]
+     ]
+    },
+    {
+     "title": "Batches",
+     "prompt": "Write batches(rows, size) giving the number of batches in one epoch.",
+     "lang": "python",
+     "starter": "def batches(rows, size):\n    pass\n",
+     "tests": [
+      [
+       "batches(100, 32)",
+       "4"
+      ],
+      [
+       "batches(64, 32)",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 42,
+   "track": "AI / ML",
+   "title": "Text and generative AI",
+   "summary": "Work with language and AI assistants.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Tokens and bag of words</li><li>What large language models do</li><li>Writing clear prompts</li><li>Checking AI answers</li></ul><h3>Example</h3><pre><code>from collections import Counter\nwords = \"good good service\".split()\nprint(Counter(words))</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "A token is",
+     "options": [
+      "A small piece of text",
+      "A database",
+      "A password only",
+      "A neural layer"
+     ],
+     "answer": 0
+    },
+    {
+     "text": "A good prompt",
+     "options": [
+      "Has no details",
+      "Is one letter",
+      "Says clearly what you want and the format",
+      "Is as vague as possible"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "AI answers should be",
+     "options": [
+      "Never read",
+      "Checked before use",
+      "Hidden",
+      "Always trusted"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Bag of words counts",
+     "options": [
+      "Servers",
+      "Image pixels",
+      "Letters in the alphabet",
+      "How often words appear"
+     ],
+     "answer": 3
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Word counts",
+     "prompt": "Write bag(text) returning word counts in lower case.",
+     "lang": "python",
+     "starter": "def bag(text):\n    pass\n",
+     "tests": [
+      [
+       "bag(\"Good good service\")",
+       "{'good': 2, 'service': 1}"
+      ],
+      [
+       "bag(\"\")",
+       "{}"
+      ]
+     ]
+    },
+    {
+     "title": "Simple sentiment",
+     "prompt": "Write mood(text): \"positive\" if it has more good words (\"good\", \"great\") than bad (\"bad\", \"poor\"), \"negative\" if fewer, else \"neutral\".",
+     "lang": "python",
+     "starter": "def mood(t):\n    pass\n",
+     "tests": [
+      [
+       "mood(\"great and good\")",
+       "'positive'"
+      ],
+      [
+       "mood(\"poor food\")",
+       "'negative'"
+      ],
+      [
+       "mood(\"ok\")",
+       "'neutral'"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 43,
+   "track": "AI / ML",
+   "title": "Serve a model as an API",
+   "summary": "Connect your model to a web app.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Saving a model with joblib</li><li>A Flask or FastAPI endpoint</li><li>Checking the input</li><li>Calling it from the frontend</li></ul><h3>Example</h3><pre><code>from flask import Flask, request, jsonify\nimport joblib\napp = Flask(__name__)\nmodel = joblib.load(\"model.pkl\")\n@app.post(\"/predict\")\ndef predict():\n    return jsonify(result=float(model.predict([request.json[\"x\"]])[0]))</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "Why save a trained model?",
+     "options": [
+      "To make CSS",
+      "To change labels",
+      "To delete the data",
+      "To use it later without retraining"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "A prediction endpoint usually uses",
+     "options": [
+      "An image",
+      "A CSS file",
+      "POST",
+      "DELETE"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Before predicting you should",
+     "options": [
+      "Restart the server",
+      "Remove the model",
+      "Retrain every time",
+      "Check the input"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "joblib.load does",
+     "options": [
+      "Makes a chart",
+      "Loads a saved model",
+      "Sends email",
+      "Trains a model"
+     ],
+     "answer": 1
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Check input",
+     "prompt": "Write valid(x, n): True if x is a list of exactly n numbers.",
+     "lang": "python",
+     "starter": "def valid(x, n):\n    pass\n",
+     "tests": [
+      [
+       "valid([1, 2.5], 2)",
+       "True"
+      ],
+      [
+       "valid([1], 2)",
+       "False"
+      ],
+      [
+       "valid(\"12\", 2)",
+       "False"
+      ]
+     ]
+    },
+    {
+     "title": "Response",
+     "prompt": "Write reply(score) returning {\"label\": \"pass\" or \"fail\", \"score\": score}; pass is 0.5 or more.",
+     "lang": "python",
+     "starter": "def reply(s):\n    pass\n",
+     "tests": [
+      [
+       "reply(0.9)",
+       "{'label': 'pass', 'score': 0.9}"
+      ],
+      [
+       "reply(0.2)",
+       "{'label': 'fail', 'score': 0.2}"
+      ]
+     ]
+    }
+   ],
+   "assignment": {
+    "title": "Model API",
+    "description": "Serve any trained model with an endpoint. Paste the GitHub link.",
+    "kind": "link"
+   }
+  },
+  {
+   "day": 44,
+   "track": "AI / ML",
+   "title": "Capstone build day",
+   "summary": "Add machine learning to your web app.",
+   "lesson": "<h3>What you will learn</h3><ul><li>Choose a small, clear problem</li><li>Prepare the data</li><li>Train and evaluate</li><li>Connect it to your app</li></ul><h3>Example</h3><pre><code># problem -&gt; data -&gt; model -&gt; API -&gt; page</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "A good capstone problem is",
+     "options": [
+      "Without any data",
+      "Everything at once",
+      "Small and clearly defined",
+      "Only a logo"
+     ],
+     "answer": 2
+    },
+    {
+     "text": "Which comes before training?",
+     "options": [
+      "Deploying",
+      "Preparing the data",
+      "Taking marks",
+      "Writing the demo note"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "How do you know the model is useful?",
+     "options": [
+      "Count the code lines",
+      "Ask the file name",
+      "Look at the colours",
+      "Test it on unseen data"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "If the app is slow to predict, first",
+     "options": [
+      "Measure where the time goes",
+      "Add more buttons",
+      "Delete the model",
+      "Ignore it"
+     ],
+     "answer": 0
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Pick best model",
+     "prompt": "Write best(scores) for a dictionary of model name to accuracy. Return the best name.",
+     "lang": "python",
+     "starter": "def best(s):\n    pass\n",
+     "tests": [
+      [
+       "best({\"tree\": 0.8, \"knn\": 0.9})",
+       "'knn'"
+      ],
+      [
+       "best({\"a\": 1})",
+       "'a'"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  },
+  {
+   "day": 45,
+   "track": "AI / ML",
+   "title": "Capstone and demo day",
+   "summary": "Show what you built.",
+   "lesson": "<h3>What you will learn</h3><ul><li>A two minute demo</li><li>Explain the problem and result</li><li>Share live link, GitHub link and demo note</li><li>Plan your next steps</li></ul><h3>Example</h3><pre><code># 1. problem  2. live demo  3. how it works  4. what you learned</code></pre><h3>Try it</h3><p>Type the example yourself, change it, and then solve the coding tasks for this day.</p>",
+   "questions": [
+    {
+     "text": "A good demo starts with",
+     "options": [
+      "Your password",
+      "The problem you solve",
+      "The error list",
+      "The longest file"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "Your demo note should include",
+     "options": [
+      "The whole dataset",
+      "Only your name",
+      "Nothing",
+      "What it does and how to try it"
+     ],
+     "answer": 3
+    },
+    {
+     "text": "If the live demo fails",
+     "options": [
+      "Blame the browser",
+      "Have screenshots or a video ready",
+      "Delete the project",
+      "Leave the room"
+     ],
+     "answer": 1
+    },
+    {
+     "text": "After the workshop you should",
+     "options": [
+      "Hide your GitHub",
+      "Stop practising",
+      "Keep building and improving projects",
+      "Delete your code"
+     ],
+     "answer": 2
+    }
+   ],
+   "challenges": [
+    {
+     "title": "Final score",
+     "prompt": "Write final(marks): average rounded to 1 decimal.",
+     "lang": "python",
+     "starter": "def final(m):\n    pass\n",
+     "tests": [
+      [
+       "final([80, 90, 85])",
+       "85.0"
+      ],
+      [
+       "final([70, 71])",
+       "70.5"
+      ]
+     ]
+    }
+   ],
+   "assignment": null
+  }
+ ],
+ "practice": [
+  {
+   "level": "easy",
+   "title": "Count evens",
+   "prompt": "Write evens(a) that returns how many numbers are even.",
+   "starter": "def evens(a):\n    pass\n",
+   "tests": [
+    [
+     "evens([1, 2, 4])",
+     "2"
+    ],
+    [
+     "evens([])",
+     "0"
+    ]
+   ]
+  },
+  {
+   "level": "easy",
+   "title": "Reverse a word",
+   "prompt": "Write rev(s) that returns the text backwards.",
+   "starter": "def rev(s):\n    pass\n",
+   "tests": [
+    [
+     "rev(\"code\")",
+     "'edoc'"
+    ],
+    [
+     "rev(\"\")",
+     "''"
+    ]
+   ]
+  },
+  {
+   "level": "easy",
+   "title": "Celsius to Fahrenheit",
+   "prompt": "Write to_f(c).",
+   "starter": "def to_f(c):\n    pass\n",
+   "tests": [
+    [
+     "to_f(0)",
+     "32.0"
+    ],
+    [
+     "to_f(100)",
+     "212.0"
+    ]
+   ]
+  },
+  {
+   "level": "easy",
+   "title": "Factorial",
+   "prompt": "Write fact(n).",
+   "starter": "def fact(n):\n    pass\n",
+   "tests": [
+    [
+     "fact(0)",
+     "1"
+    ],
+    [
+     "fact(5)",
+     "120"
+    ]
+   ]
+  },
+  {
+   "level": "medium",
+   "title": "Fibonacci list",
+   "prompt": "Write fib(n) returning the first n Fibonacci numbers starting 0, 1.",
+   "starter": "def fib(n):\n    pass\n",
+   "tests": [
+    [
+     "fib(1)",
+     "[0]"
+    ],
+    [
+     "fib(7)",
+     "[0, 1, 1, 2, 3, 5, 8]"
+    ]
+   ]
+  },
+  {
+   "level": "medium",
+   "title": "Anagram check",
+   "prompt": "Write anagram(a, b), ignoring case.",
+   "starter": "def anagram(a, b):\n    pass\n",
+   "tests": [
+    [
+     "anagram(\"Listen\", \"Silent\")",
+     "True"
+    ],
+    [
+     "anagram(\"a\", \"b\")",
+     "False"
+    ]
+   ]
+  },
+  {
+   "level": "medium",
+   "title": "Missing number",
+   "prompt": "The list has 1 to n with one number missing. Write missing(a).",
+   "starter": "def missing(a):\n    pass\n",
+   "tests": [
+    [
+     "missing([1, 2, 4])",
+     "3"
+    ],
+    [
+     "missing([2])",
+     "1"
+    ]
+   ]
+  },
+  {
+   "level": "medium",
+   "title": "Rotate a list",
+   "prompt": "Write rotate(a, k) moving the last k items to the front.",
+   "starter": "def rotate(a, k):\n    pass\n",
+   "tests": [
+    [
+     "rotate([1, 2, 3, 4], 1)",
+     "[4, 1, 2, 3]"
+    ],
+    [
+     "rotate([1, 2], 2)",
+     "[1, 2]"
+    ]
+   ]
+  },
+  {
+   "level": "hard",
+   "title": "Two sum",
+   "prompt": "Write two_sum(a, t) returning the indexes of two numbers that add to t.",
+   "starter": "def two_sum(a, t):\n    pass\n",
+   "tests": [
+    [
+     "two_sum([2, 7, 11], 9)",
+     "[0, 1]"
+    ],
+    [
+     "two_sum([3, 2, 4], 6)",
+     "[1, 2]"
+    ]
+   ]
+  }
+ ]
+}

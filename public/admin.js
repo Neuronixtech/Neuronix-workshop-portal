@@ -131,6 +131,9 @@ function drawSchedule() {
   <div class="card"><h3>Start date</h3><form data-act="gendates" class="row"><div><label style="margin-top:0">First class date</label><input type="date" name="start_date" value="${esc(d.start_date)}" required></div>
   <label class="opt" style="margin:18px 0 0"><input type="checkbox" name="skip" checked> Skip Sundays</label><div><label style="margin-top:0">&nbsp;</label><button>Fill all ${courseLength()} class dates</button></div></form>
   <p class="small muted" style="margin-bottom:0">This replaces the date of every day. You can still change single days below. Automatic release of days is ${d.auto_release ? '<b>on</b>' : 'off'} (change it on the Overview page).</p></div>
+  <div class="card"><h3>Holidays</h3><p class="muted small">Pick a class date. That class and all later ones move forward, with their assignment deadlines and the batch end date. Students get a coding challenge on the holiday to keep their streak.</p>
+  <form data-act="addholiday" class="row" style="align-items:flex-end"><div><label style="margin-top:0">Holiday date</label><input type="date" name="date" required></div><button>Mark holiday</button></form>
+  ${d.holidays.map(h => `<div class="row" style="margin-top:8px"><div class="grow">${esc(shortDate(h))}</div><button class="sm danger" data-act="delholiday" data-date="${h}">Remove</button></div>`).join('')}</div>
   ${e ? `<div class="card"><h3>Day ${e.day}: ${esc(e.title)}</h3><form data-act="saveclass" data-day="${e.day}"><div class="grid g3"><div><label>Date</label><input type="date" name="class_date" value="${esc(e.class_date)}"></div>
   <div><label>Start</label><input type="time" name="start_time" value="${esc(e.start_time)}" required></div><div><label>End</label><input type="time" name="end_time" value="${esc(e.end_time)}" required></div>
   <div><label>Mode</label><select name="mode"><option ${e.mode === 'Offline' ? 'selected' : ''}>Offline</option><option ${e.mode === 'Online' ? 'selected' : ''}>Online</option></select></div>
@@ -206,6 +209,10 @@ Object.assign(actions, {
   },
   edclass(el) { sch.editing = Number(el.dataset.day); drawSchedule(); window.scrollTo(0, 0); },
   canceledit() { sch.editing = null; asg.editing = null; if (location.hash === '#/admin/schedule') drawSchedule(); else drawAssignments(); },
+  async delholiday(el) {
+    if (!confirm('Remove this holiday? The later classes move back.')) return;
+    try { await api('/admin/holidays/' + el.dataset.date, 'DELETE'); toast('Holiday removed'); adminSchedule(); } catch (e) { fail(e); }
+  },
   async deloh(el) { try { await api('/admin/office-hours/' + el.dataset.id, 'DELETE'); adminSchedule(); } catch (e) { fail(e); } },
   asgnew() { asg.editing = { kind: 'link', marks: 20 }; drawAssignments(); window.scrollTo(0, 0); },
   asgedit(el) { asg.editing = { ...asg.rows.find(a => a.id == el.dataset.id) }; drawAssignments(); window.scrollTo(0, 0); },
@@ -221,6 +228,11 @@ Object.assign(forms, {
     if (!confirm('Replace all class dates?')) return;
     const v = Object.fromEntries(new FormData(f));
     try { await api('/admin/classes/generate', 'POST', { start_date: v.start_date, skip_sundays: !!v.skip }); toast('Dates updated'); adminSchedule(); } catch (e) { fail(e); }
+  },
+  async addholiday(f) {
+    const { date } = Object.fromEntries(new FormData(f));
+    if (!confirm(`Mark ${shortDate(date)} as a holiday? That class and all later ones move forward.`)) return;
+    try { const r = await api('/admin/holidays', 'POST', { date }); toast(`Holiday saved. Last class is now ${shortDate(r.last)}.`); adminSchedule(); } catch (e) { fail(e); }
   },
   async saveclass(f) { try { await api('/admin/classes/' + f.dataset.day, 'PUT', Object.fromEntries(new FormData(f))); sch.editing = null; toast('Class saved'); adminSchedule(); } catch (e) { fail(e); } },
   async addoh(f) { try { await api('/admin/office-hours', 'POST', Object.fromEntries(new FormData(f))); toast('Slot added'); adminSchedule(); } catch (e) { fail(e); } },

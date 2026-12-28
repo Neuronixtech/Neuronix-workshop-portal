@@ -92,12 +92,12 @@ Object.assign(actions, {
   },
 });
 
-// ------------------------------------------------------------------ student: Sunday coding challenge
+// ------------------------------------------------------------------ student: coding challenge on days without a class
 let sun = null;
 async function renderSunday() {
   sun = (await api('/sunday')).challenge;
-  if (!sun) { view().innerHTML = '<h1>Sunday challenge</h1><div class="card muted">The Sunday challenge opens every Sunday.</div>'; return; }
-  view().innerHTML = `<h1>Sunday challenge</h1><p class="muted">Pass every test today to keep your streak going. It does not change your marks.</p>
+  if (!sun) { view().innerHTML = '<h1>Daily challenge</h1><div class="card muted">This challenge opens on weekends and holidays without a class.</div>'; return; }
+  view().innerHTML = `<h1>Daily challenge</h1><p class="muted">Pass every test today to keep your streak going. It does not change your marks.</p>
   <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(sun.title)}</h3>
   <span><span class="chip">${sun.lang === 'python' ? 'Python' : 'JavaScript'}</span> <span class="chip ${sun.done ? 'ok' : 'warn'}" id="suns">${sun.done ? 'Done' : 'Not done'}</span></span></div>
   <p>${esc(sun.prompt)}</p><textarea class="code" id="sunc" spellcheck="false">${esc(sun.starter)}</textarea>
@@ -110,7 +110,8 @@ Object.assign(actions, {
     const out = $('#suno');
     el.disabled = true; out.hidden = false; out.textContent = 'Running...';
     const r = await runCode(sun.lang, 'run', $('#sunc').value);
-    out.textContent = r.error ? (r.output ? r.output + '\n' : '') + 'Error: ' + r.error : r.output || '(no output. Use print() or console.log() to see values.)';
+    out.textContent = runText(r);
+    $('#sunt').innerHTML = idleTests(sun.tests);
     el.disabled = false;
   },
   async suncheck(el) {
@@ -119,7 +120,8 @@ Object.assign(actions, {
     const r = await runCode(sun.lang, 'test', code, sun.tests);
     el.disabled = false;
     if (r.error) { out.textContent = 'Error: ' + r.error; return; }
-    out.hidden = !r.output; out.textContent = r.output || '';
+    const crash = crashText(r.results);
+    out.hidden = !(r.output || crash); out.textContent = [crash, r.output].filter(Boolean).join('\n\n');
     const passed = r.results.filter(x => x.ok).length;
     $('#sunt').innerHTML = sun.tests.map((t, i) => `<div class="test ${r.results[i].ok ? 'pass' : 'fail'}"><span class="ic">${r.results[i].ok ? '&#10003;' : '&#10007;'}</span><span>${esc(t[2] || t[0])} ${r.results[i].ok ? '' : `<br>expected ${esc(t[1])}, got ${esc(r.results[i].got)}`}</span></div>`).join('');
     try {
@@ -193,7 +195,8 @@ Object.assign(actions, {
     const q = pracQ(el), out = $('#po' + q.id);
     el.disabled = true; out.hidden = false; out.textContent = 'Running...';
     const r = await runCode(q.lang, 'run', $('#pc' + q.id).value);
-    out.textContent = r.error ? (r.output ? r.output + '\n' : '') + 'Error: ' + r.error : r.output || '(no output. Use print() or console.log() to see values.)';
+    out.textContent = runText(r);
+    $('#pt' + q.id).innerHTML = idleTests(q.tests);
     el.disabled = false;
   },
   async pcheck(el) {
@@ -202,7 +205,8 @@ Object.assign(actions, {
     const r = await runCode(q.lang, 'test', code, q.tests);
     el.disabled = false;
     if (r.error) { out.textContent = 'Error: ' + r.error; return; }
-    out.hidden = !r.output; out.textContent = r.output || '';
+    const crash = crashText(r.results);
+    out.hidden = !(r.output || crash); out.textContent = [crash, r.output].filter(Boolean).join('\n\n');
     const passed = r.results.filter(x => x.ok).length;
     $('#pt' + q.id).innerHTML = q.tests.map((t, i) => `<div class="test ${r.results[i].ok ? 'pass' : 'fail'}"><span class="ic">${r.results[i].ok ? '&#10003;' : '&#10007;'}</span><span>${esc(t[2] || t[0])} ${r.results[i].ok ? '' : `<br>expected ${esc(t[1])}, got ${esc(r.results[i].got)}`}</span></div>`).join('');
     try {

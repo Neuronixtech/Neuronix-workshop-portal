@@ -5,7 +5,7 @@ const path = require('path');
 const D = require('./db');
 const { db, hashPasswordAsync, verifyPasswordAsync, getSetting, setSetting, maxScores, studentScores, milestones, undertaking, DATA_DIR,
   todayIST, istNow, addDays, toMin, generateClassDates, unlockedDay, streakInfo, touch, filledDays, restoresLeft, missedDays, restoreStreak, levelFor, badgesFor,
-  getBatch, firstBatch, batchState, fillBatch, getCourse, milestonesFor, courseHasWork, syncBatches, blankDays } = D;
+  getBatch, firstBatch, batchState, fillBatch, holidaysOf, addHoliday, removeHoliday, getCourse, milestonesFor, courseHasWork, syncBatches, blankDays } = D;
 const Syl = require('./syllabus');
 const { answer: botAnswer, hasAI } = require('./bot');
 const zlib = require('zlib');
@@ -278,14 +278,14 @@ app.get('/api/dashboard', needStudent, wrap((req, res) => {
   const today = todayIST();
   const mapFrom = activeDates[0] && activeDates[0] < req.batch.start_date ? activeDates[0] : req.batch.start_date;
   const mapTo = req.batch.end_date && req.batch.end_date < today ? req.batch.end_date : today;
-  const sunday = req.ended ? null : sundayFor(req.user.id, req.batch.course_id);
+  const sunday = req.ended ? null : sundayFor(req.user.id, req.batch);
   res.json({
     streak_map: { from: mapFrom, to: mapTo, today, days: activeDates },
     me: { coding: me.coding, quiz: me.quiz, assign: me.assign, project: me.project, total: me.total, pct: me.pct, rank: me.rank, xp: me.xp },
     level: levelFor(me.xp), streak, badges,
     students: sc.rows.length, maxSoFar: sc.maxSoFar, maxAll: sc.maxAll, unlocked: u, days, projects: prj,
     announcements: newsFor(bid, 4),
-    nextClass: nextClass(bid), availability: availability(bid), mission: sunday && !sunday.done ? { text: 'Sunday task: solve the coding challenge', route: '#/sunday' } : missionFor(req.user.id, u, bid),
+    nextClass: nextClass(bid), availability: availability(bid), mission: sunday && !sunday.done ? { text: 'No class today: solve the coding challenge', route: '#/sunday' } : missionFor(req.user.id, u, bid),
     pendingAssignments: pend.slice(0, 5), pendingCount: pend.length,
     start_date: req.batch.start_date, ai: hasAI(), sunday,
   });
@@ -528,26 +528,26 @@ app.post('/api/practice/:id/submit', needStudent, wrap((req, res) => {
   touch(req.user.id);
   res.json({ ok: true, solved: passed === total });
 }));
-// ---------- student: Sunday coding challenge (keeps the streak going on the day without a class) ----------
+// ---------- student: weekend coding challenge (keeps the streak going on days without a class) ----------
 db.exec(`CREATE TABLE IF NOT EXISTS sunday_subs (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, code TEXT, PRIMARY KEY (user_id, day)
 )`);
-const isSunday = day => new Date(day + 'T00:00:00Z').getUTCDay() === 0;
-// a new question each week from the course's practice questions, or its daily coding tasks if it has none
-function sundayFor(userId, courseId) {
-  const day = todayIST();
-  if (!isSunday(day)) return null;
+const isWeekend = day => new Date(day + 'T00:00:00Z').getUTCDay() % 6 === 0;
+// shown on a holiday, or a Saturday or Sunday with no class for the batch; a different question each time, from the course's practice questions, or its daily coding tasks if it has none
+function sundayFor(userId, batch) {
+  const day = todayIST(), courseId = batch.course_id;
+  if (!(isWeekend(day) || holidaysOf(batch.id).includes(day)) || db.prepare('SELECT 1 FROM batch_classes WHERE batch_id = ? AND class_date = ?').get(batch.id, day)) return null;
   const pick = sql => db.prepare(sql).all(courseId);
   let pool = pick('SELECT title, prompt, lang, starter, tests FROM practice_questions WHERE course_id = ? ORDER BY id');
   if (!pool.length) pool = pick('SELECT title, prompt, lang, starter, tests FROM challenges WHERE course_id = ? ORDER BY day, id');
   if (!pool.length) return null;
-  const q = pool[Math.floor(Date.parse(day) / 6048e5) % pool.length];
+  const q = pool[(Math.floor(Date.parse(day) / 6048e5) * 2 + (new Date(day).getUTCDay() === 0 ? 1 : 0)) % pool.length];
   return { ...q, tests: JSON.parse(q.tests), day, done: !!db.prepare('SELECT 1 FROM sunday_subs WHERE user_id = ? AND day = ?').get(userId, day) };
 }
-app.get('/api/sunday', needStudent, wrap((req, res) => res.json({ challenge: req.ended ? null : sundayFor(req.user.id, req.batch.course_id) })));
+app.get('/api/sunday', needStudent, wrap((req, res) => res.json({ challenge: req.ended ? null : sundayFor(req.user.id, req.batch) })));
 app.post('/api/sunday', needStudent, wrap((req, res) => {
-  const q = req.ended ? null : sundayFor(req.user.id, req.batch.course_id);
-  if (!q) return bad(res, 'There is no Sunday challenge right now', 403);
+  const q = req.ended ? null : sundayFor(req.user.id, req.batch);
+  if (!q) return bad(res, 'There is no daily challenge right now', 403);
   if (Number(req.body.total) !== q.tests.length) return bad(res, 'Test count mismatch. Reload the page.');
   const solved = Number(req.body.passed) === q.tests.length;
   if (solved) {
@@ -1070,6 +1070,7 @@ const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v), isTime = v => /^([01]\d|2[0-3
 A.get('/schedule', wrap((req, res) => res.json({
   classes: db.prepare('SELECT c.*, d.title FROM batch_classes c JOIN course_days d ON d.day = c.day AND d.course_id = ? WHERE c.batch_id = ? ORDER BY c.day').all(req.batch.course_id, req.batch.id),
   officeHours: db.prepare('SELECT * FROM office_hours ORDER BY weekday, start_time').all(),
+  holidays: holidaysOf(req.batch.id),
   auto_release: !!req.batch.auto_release, manual_day: Number(req.batch.unlocked_day), unlocked: unlockedDay(req.batch), start_date: req.batch.start_date, batch_name: req.batch.name,
 })));
 A.put('/classes/:day', wrap((req, res) => {
@@ -1081,10 +1082,20 @@ A.put('/classes/:day', wrap((req, res) => {
     .run(b.class_date || null, b.start_time, b.end_time, b.mode === 'Online' ? 'Online' : 'Offline', t(b.venue, 200), t(b.trainer, 100), t(b.notes, 500), t(b.materials, 500), Number(req.params.day), req.batch.id);
   r.changes ? res.json({ ok: true }) : bad(res, 'No such day', 404);
 }));
+A.post('/holidays', wrap((req, res) => {
+  const date = String(req.body.date || '');
+  if (!isDate(date)) return bad(res, 'Pick the holiday date');
+  if (holidaysOf(req.batch.id).includes(date)) return bad(res, 'That date is already a holiday');
+  try { res.json(addHoliday(req.batch, date)); } catch (e) { bad(res, e.message); }
+}));
+A.delete('/holidays/:date', wrap((req, res) => {
+  try { res.json(removeHoliday(req.batch, req.params.date)); } catch (e) { bad(res, e.message); }
+}));
 A.post('/classes/generate', wrap((req, res) => {
   const start = String(req.body.start_date || '');
   if (!isDate(start)) return bad(res, 'Pick a start date');
-  const dates = generateClassDates(start, req.body.skip_sundays !== false, getCourse(req.batch.course_id).duration);
+  const n = getCourse(req.batch.course_id).duration, off = new Set(holidaysOf(req.batch.id));
+  const dates = generateClassDates(start, req.body.skip_sundays !== false, n + off.size).filter(d => !off.has(d)).slice(0, n);
   const up = db.prepare('UPDATE batch_classes SET class_date = ? WHERE day = ? AND batch_id = ?');
   dates.forEach((d, i) => up.run(d, i + 1, req.batch.id));
   db.prepare('UPDATE batches SET start_date = ? WHERE id = ?').run(start, req.batch.id);
